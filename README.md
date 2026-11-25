@@ -1,0 +1,359 @@
+# Habena
+
+Habena es una plantilla de configuración para agentes de programación con IA.
+Reúne las reglas, los servidores MCP y los hooks que usan Claude Code y Codex
+en un proyecto. El objetivo es que otro proyecto pueda adoptar esta
+configuración en pocos minutos.
+
+El nombre viene del latín _habena_, que significa «rienda». La configuración
+guía al agente, igual que una rienda guía a un caballo.
+
+## Qué contiene
+
+| Ruta                                  | Propósito                                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `rulesync.jsonc`                      | Configuración de RuleSync: destinos (`claudecode`, `codexcli`) y funciones activas.               |
+| `.rulesync/rules/project-guidance.md` | Regla raíz. Genera `AGENTS.md` y `CLAUDE.md`.                                                     |
+| `.rulesync/rules/*.md`                | Reglas por área (`api`, `code-style`, `forms`, `mcp`, `product`, `structure`, `tech`, `testing`). |
+| `.rulesync/mcp.jsonc`                 | Lista canónica de servidores MCP.                                                                 |
+| `tooling/rulesync/runner.mjs`         | Ejecutor fijado de RuleSync, con los comandos `preview`, `generate` y `check`.                    |
+| `tooling/rulesync/contract.json`      | Contrato de archivos generados y servidores MCP aprobados.                                        |
+| `tooling/rulesync/runner.test.mjs`    | Pruebas del ejecutor y del contrato.                                                              |
+| `tooling/habena/init.mjs`             | Script que cambia el nombre y el alcance de paquetes de la plantilla.                             |
+| `tooling/habena/init.test.mjs`        | Prueba del script de inicio.                                                                      |
+| `tooling/habena/placeholders.json`    | Valores de marcador actuales. El script de inicio lo lee y lo actualiza.                          |
+| `.claude/settings.json`               | Permisos de Claude Code y registro de los dos hooks.                                              |
+| `.claude/hooks/protect-generated.mjs` | Hook que bloquea la edición directa de archivos generados.                                        |
+| `.claude/hooks/typecheck-on-stop.mjs` | Hook que ejecuta `pnpm typecheck` antes de que Claude termine.                                    |
+| `AGENTS.md`, `CLAUDE.md`              | Instrucciones raíz generadas para Codex y Claude Code.                                            |
+| `.claude/rules/*.md`                  | Reglas por área generadas para Claude Code.                                                       |
+| `.mcp.json`, `.codex/config.toml`     | Servidores MCP generados para Claude Code y Codex.                                                |
+| `.github/workflows/ci.yml`            | CI: pruebas de RuleSync, control de deriva y prueba del script de inicio.                         |
+| `.gitattributes`, `.gitignore`        | Finales de línea LF y entradas ignoradas.                                                         |
+| `.prettierignore`                     | Excluye los archivos generados del formateo.                                                      |
+| `package.json`, `pnpm-lock.yaml`      | Scripts y dependencias de desarrollo.                                                             |
+| `.nvmrc`                              | Versión de Node (`22.21.0`).                                                                      |
+
+## Cómo funciona
+
+### Fuentes de RuleSync y archivos generados
+
+Las fuentes canónicas son `rulesync.jsonc` y la carpeta `.rulesync/`. Usted
+edita solo esas fuentes. El ejecutor `tooling/rulesync/runner.mjs` usa RuleSync
+16.10.0 y produce los archivos generados:
+
+```
+.rulesync/rules/project-guidance.md  →  AGENTS.md, CLAUDE.md
+.rulesync/rules/<área>.md            →  .claude/rules/<área>.md
+.rulesync/mcp.jsonc                  →  .mcp.json, .codex/config.toml
+```
+
+Los archivos generados se confirman en Git. El comando `pnpm rulesync:check`
+compara esos archivos con lo que generarían las fuentes. Si son distintos, el
+comando falla. La CI ejecuta esta comprobación en cada cambio.
+
+Las reglas por área solo se generan para Claude Code. Claude Code las carga
+cuando trabaja en rutas que coinciden con su campo `globs`. La regla raíz indica
+a los otros agentes qué archivo de `.claude/rules/` deben leer en cada área.
+
+### Los dos hooks de Claude Code
+
+`protect-generated.mjs` se ejecuta antes de cada `Edit`, `Write`, `MultiEdit` o
+`NotebookEdit`. Lee `managedFiles` de `tooling/rulesync/contract.json`. Si el
+archivo de destino está en esa lista o dentro de `.claude/rules/`, el hook sale
+con código 2 y Claude no puede editarlo. El mensaje le dice que edite la fuente
+en `.rulesync/` y que ejecute `pnpm rulesync:generate`. Si el contrato no
+existe, el hook no bloquea nada.
+
+`typecheck-on-stop.mjs` se ejecuta cuando Claude quiere terminar. Hace lo
+siguiente, en este orden:
+
+1. Si Claude ya se detuvo una vez por este hook, lo deja terminar.
+2. Si el `package.json` raíz no tiene un script `typecheck`, sale con código 0
+   y no hace nada.
+3. Si `git status --porcelain` no muestra archivos `.ts`, `.tsx`, `.mts` o
+   `.cts` cambiados, sale con código 0.
+4. En otro caso, ejecuta `pnpm typecheck`. Si falla, sale con código 2 y envía
+   los errores a Claude para que los corrija.
+
+### Los cuatro servidores MCP
+
+| Servidor     | Tipo                                          | Uso                                                  |
+| ------------ | --------------------------------------------- | ---------------------------------------------------- |
+| `figma`      | HTTP, `https://mcp.figma.com/mcp`             | Leer y crear diseños durante la planificación.       |
+| `higgsfield` | HTTP, `https://mcp.higgsfield.ai/mcp`         | Generar imágenes. Cada generación cuesta créditos.   |
+| `mobile-mcp` | stdio, `npx -y @mobilenext/mobile-mcp@latest` | Controlar un emulador Android o un dispositivo real. |
+| `rsc-brain`  | HTTP, `http://localhost:8090/mcp`             | Memoria local de los agentes entre sesiones.         |
+
+La regla `.rulesync/rules/mcp.md` explica cuándo usar cada servidor.
+
+## Inicio rápido para un proyecto nuevo
+
+1. En GitHub, abra este repositorio y pulse **Use this template**. Clone el
+   repositorio nuevo.
+2. Instale las dependencias:
+
+   ```sh
+   pnpm install
+   ```
+
+3. Cambie el nombre y el alcance de paquetes de la plantilla:
+
+   ```sh
+   pnpm habena:init --name "Mi App" --scope "@miapp"
+   ```
+
+   El script reemplaza el nombre `Acme` y el alcance `@acme` en `.rulesync/`,
+   `.claude/settings.json` y `tooling/rulesync/`. También reemplaza los
+   identificadores en minúsculas, como `acme-app` o `acme_app`. Si el campo
+   `name` de `package.json` todavía es `habena`, lo cambia (por ejemplo, a
+   `mi-app`). Después ejecuta el generador. Imprime la lista de archivos que
+   cambió. Si lo ejecuta otra vez, no cambia nada.
+
+   El script guarda los valores nuevos en `tooling/habena/placeholders.json`.
+   Desde ese momento, `pnpm habena:test` omite sus pruebas, porque ya no hay
+   marcadores que probar.
+
+   En PowerShell, escriba el alcance entre comillas (`"@miapp"`). Sin comillas,
+   PowerShell interpreta `@miapp` como otra cosa.
+
+4. Complete el contexto del producto:
+   - `.rulesync/rules/product.md`: reemplace cada sección de ejemplo.
+   - `.rulesync/rules/project-guidance.md`: reemplace el párrafo de
+     «Project context».
+5. Regenere los archivos y compruebe que no hay deriva:
+
+   ```sh
+   pnpm rulesync:generate
+   pnpm rulesync:check
+   ```
+
+6. Confirme los cambios en Git.
+
+## Cómo añadir Habena a un proyecto existente
+
+El proyecto debe usar pnpm y tener un `package.json` en la raíz.
+
+1. Copie estos archivos y carpetas en la raíz del proyecto:
+
+   ```
+   rulesync.jsonc
+   .rulesync/mcp.jsonc
+   .rulesync/rules/            (los nueve archivos)
+   tooling/rulesync/contract.json
+   tooling/rulesync/runner.mjs
+   tooling/rulesync/runner.test.mjs
+   tooling/habena/init.mjs
+   tooling/habena/placeholders.json
+   .claude/settings.json
+   .claude/hooks/protect-generated.mjs
+   .claude/hooks/typecheck-on-stop.mjs
+   .nvmrc                      (si el proyecto no tiene uno)
+   ```
+
+   No copie los archivos generados. El generador los crea. No copie
+   `tooling/habena/init.test.mjs`: solo prueba la plantilla. Si el proyecto ya
+   tiene `.claude/settings.json`, combine los permisos y los hooks a mano.
+
+2. Combine estos scripts en el `package.json` raíz:
+
+   ```json
+   {
+     "scripts": {
+       "habena:init": "node tooling/habena/init.mjs",
+       "rulesync:preview": "node tooling/rulesync/runner.mjs preview",
+       "rulesync:generate": "node tooling/rulesync/runner.mjs generate",
+       "rulesync:check": "node tooling/rulesync/runner.mjs check",
+       "rulesync:test": "node --test tooling/rulesync/runner.test.mjs"
+     }
+   }
+   ```
+
+   Si el proyecto no tiene `format` ni `format:fix`, puede añadir
+   `"format": "prettier --check ."` y `"format:fix": "prettier --write ."`.
+
+3. Añada estas dependencias de desarrollo y ejecute `pnpm install`:
+
+   ```json
+   {
+     "devDependencies": {
+       "prettier": "^3.9.6",
+       "rulesync": "16.10.0",
+       "smol-toml": "1.8.0",
+       "yaml": "2.9.0"
+     }
+   }
+   ```
+
+   Las pruebas de `runner.test.mjs` exigen que `rulesync` sea exactamente
+   `"16.10.0"` en `package.json`. Si usa un catálogo de pnpm, cambie esa
+   aserción.
+
+4. Añada este fragmento a `.gitignore`:
+
+   ```gitignore
+   .claude/settings.local.json
+   .orca/
+
+   # Local RuleSync overrides
+   /rulesync.local.jsonc
+   /.rulesync/rules/*.local.md
+   ```
+
+5. Añada este fragmento a `.gitattributes`:
+
+   ```gitattributes
+   * text=auto eol=lf
+
+   /rulesync.jsonc text eol=lf
+   .rulesync/** text eol=lf
+   tooling/rulesync/** text eol=lf
+
+   /AGENTS.md text eol=lf linguist-generated=true
+   /CLAUDE.md text eol=lf linguist-generated=true
+   /.mcp.json text eol=lf linguist-generated=true
+   .claude/rules/** text eol=lf linguist-generated=true
+   .codex/config.toml text eol=lf linguist-generated=true
+   ```
+
+6. Añada este fragmento a `.prettierignore`:
+
+   ```gitignore
+   /AGENTS.md
+   /CLAUDE.md
+   /.mcp.json
+   /.claude/rules/
+   /.codex/config.toml
+   ```
+
+7. Añada este trabajo a su flujo de CI. Ajuste los pasos de instalación si su
+   CI ya los tiene:
+
+   ```yaml
+   rulesync:
+     runs-on: ubuntu-latest
+     steps:
+       - uses: actions/checkout@v5
+       - uses: pnpm/action-setup@v4
+       - uses: actions/setup-node@v6
+         with:
+           node-version-file: ".nvmrc"
+           cache: pnpm
+       - run: pnpm install --frozen-lockfile
+       - run: pnpm rulesync:test
+       - run: pnpm rulesync:check
+   ```
+
+   La prueba `declares RuleSync checks in project automation` busca un trabajo
+   llamado exactamente `rulesync` en `.github/workflows/ci.yml` y la línea
+   `/rulesync.local.jsonc` en `.gitignore`.
+
+8. Ejecute `pnpm habena:init --name "Mi App" --scope "@miapp"`. En un
+   proyecto existente, el script no cambia el nombre de `package.json`.
+   Complete `product.md` y el contexto del proyecto, y ejecute
+   `pnpm rulesync:generate`. Si el proyecto ya tiene `AGENTS.md`,
+   `CLAUDE.md`, `.mcp.json` o `.codex/config.toml`, el generador los reemplaza.
+   Pase antes su contenido útil a las fuentes de `.rulesync/`. En
+   `.codex/config.toml`, el generador conserva las tablas que no son
+   `mcp_servers`.
+
+## Cómo añadir, cambiar o quitar una regla
+
+Cada archivo de `.rulesync/rules/` que no es la regla raíz genera
+`.claude/rules/<nombre>.md`. Ese archivo de salida debe estar en `managedFiles`
+en dos lugares: `tooling/rulesync/contract.json` y el objeto `expectedContract`
+de `tooling/rulesync/runner.mjs`. Las dos listas deben ser idénticas.
+
+**Añadir una regla:**
+
+1. Cree `.rulesync/rules/<nombre>.md` con el frontmatter de las otras reglas
+   (`root: false`, `targets: ["claudecode"]`, `description` y, si hace falta,
+   `globs`).
+2. Añada `".claude/rules/<nombre>.md"` a `managedFiles` en `contract.json` y en
+   `runner.mjs`.
+3. Si la regla es para un área nueva, añádala a la tabla «Area rules» de
+   `project-guidance.md`.
+4. Ejecute `pnpm rulesync:generate` y `pnpm rulesync:check`.
+
+Atención: si no añade la regla a `managedFiles`, el generador no crea
+`.claude/rules/<nombre>.md` y no muestra ningún error. Si la añade solo a
+`contract.json`, el generador falla con un error de contrato
+(`$.managedFiles: expected exactly 12 entries`).
+
+**Cambiar una regla:** edite el archivo en `.rulesync/rules/` y ejecute
+`pnpm rulesync:generate`. No edite `.claude/rules/`, `AGENTS.md` ni `CLAUDE.md`.
+
+**Quitar una regla:**
+
+1. Borre `.rulesync/rules/<nombre>.md`.
+2. Quite `".claude/rules/<nombre>.md"` de `managedFiles` en `contract.json` y en
+   `runner.mjs`.
+3. Borre a mano `.claude/rules/<nombre>.md`. El generador no borra este archivo
+   cuando sale del contrato.
+4. Quite las referencias a la regla en `project-guidance.md` y en otras reglas.
+5. Ejecute `pnpm rulesync:generate` y `pnpm rulesync:check`.
+
+Si borra la fuente pero deja la entrada en `managedFiles`, el generador falla.
+
+## Cómo añadir o quitar un servidor MCP
+
+Un servidor MCP aparece en cinco lugares. Cambie todos:
+
+1. `.rulesync/mcp.jsonc`: la definición del servidor. Use `"type": "http"` con
+   `url`, o `"type": "stdio"` con `command` y `args`. No ponga tokens aquí.
+2. `tooling/rulesync/contract.json`: `mcpServers`, con `url`, o con `command` y
+   `args`.
+3. `tooling/rulesync/runner.mjs`: `expectedContract.mcpServers`, con los mismos
+   valores que `contract.json`.
+4. `tooling/rulesync/runner.test.mjs`: la lista `approvedServers`. Si quita
+   `rsc-brain` o `mobile-mcp`, cambie también las aserciones que comprueban sus
+   valores.
+5. `.rulesync/rules/mcp.md`: la lista de servidores y la sección de uso.
+
+Después ejecute `pnpm rulesync:generate`, `pnpm rulesync:test` y
+`pnpm rulesync:check`. El generador falla si `mcp.jsonc`, `contract.json` y
+`runner.mjs` no coinciden.
+
+## Requisitos y advertencias
+
+- Node `^22.21.0 || ^24.0.0` y pnpm `10.19.0`.
+- El generador trabaja en una carpeta temporal del sistema. Ejecuta RuleSync en
+  un proceso aparte que no tiene acceso a la red.
+- **Hook de `typecheck`:** el hook de parada solo actúa si el `package.json`
+  raíz tiene un script `typecheck`. Sin ese script, no hace nada. Con ese
+  script, solo actúa si `git status --porcelain` muestra un archivo TypeScript
+  cambiado. Git muestra una carpeta nueva sin seguimiento como una sola línea
+  (`?? src/`), así que los archivos `.ts` dentro de una carpeta nueva no
+  activan el hook hasta que los añade con `git add`. El hook necesita Git.
+- **`rsc-brain`:** es un servidor de memoria local en
+  `http://localhost:8090/mcp`. En una máquina que no lo tiene, Claude Code y
+  Codex lo muestran como no disponible. Es normal y no es un error de
+  configuración. Si no lo usa, quítelo con los pasos de la sección anterior.
+- **Stack:** las reglas por área suponen un monorepo con Expo, Next.js, tRPC,
+  Drizzle y Better Auth (estructura create-t3-turbo, con `apps/` y
+  `packages/`). Si su proyecto usa otro stack, edite `api.md`, `code-style.md`,
+  `forms.md`, `structure.md`, `tech.md` y `testing.md`, y sus campos `globs`.
+- **Marcadores:** `Acme` y `@acme` son los marcadores de la plantilla. Este
+  README los menciona para explicarlos; el script de inicio no cambia este
+  README.
+- `.claude/settings.json` niega la lectura de archivos `.env` y de
+  `.orca/env-compilado/`. También pide confirmación antes de ejecutar
+  `drizzle-kit push` y los comandos `db:push` y `db:reset`.
+
+## Referencia de comandos
+
+| Comando                                             | Qué hace                                                              |
+| --------------------------------------------------- | --------------------------------------------------------------------- |
+| `pnpm install`                                      | Instala las dependencias de desarrollo.                               |
+| `pnpm habena:init --name "Mi App" --scope "@miapp"` | Cambia el nombre y el alcance de la plantilla y ejecuta el generador. |
+| `pnpm habena:test`                                  | Prueba el script de inicio en una copia temporal.                     |
+| `pnpm rulesync:preview`                             | Muestra qué archivos cambiarían, sin escribir nada.                   |
+| `pnpm rulesync:generate`                            | Genera los archivos a partir de las fuentes de `.rulesync/`.          |
+| `pnpm rulesync:check`                               | Falla si los archivos generados no coinciden con las fuentes.         |
+| `pnpm rulesync:test`                                | Ejecuta las pruebas del ejecutor y del contrato.                      |
+| `pnpm format`                                       | Comprueba el formato con Prettier.                                    |
+| `pnpm format:fix`                                   | Corrige el formato con Prettier.                                      |
+
+## Licencia
+
+MIT. Consulte `LICENSE`.

@@ -1,0 +1,25 @@
+{
+  "name": "habena",
+  "private": true,
+  "engines": {
+    "node": "^22.21.0 || ^24.0.0",
+    "pnpm": "^10.19.0"
+  },
+  "packageManager": "pnpm@10.19.0",
+  "scripts": {
+    "format": "prettier --check .",
+    "format:fix": "prettier --write .",
+    "habena:init": "node tooling/habena/init.mjs",
+    "habena:test": "node --test tooling/habena/init.test.mjs",
+    "rulesync:preview": "node tooling/rulesync/runner.mjs preview",
+    "rulesync:generate": "node tooling/rulesync/runner.mjs generate",
+    "rulesync:check": "node tooling/rulesync/runner.mjs check",
+    "rulesync:test": "node --test tooling/rulesync/runner.test.mjs"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.6",
+    "rulesync": "16.10.0",
+    "smol-toml": "1.8.0",
+    "yaml": "2.9.0"
+  }
+}

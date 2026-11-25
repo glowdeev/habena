@@ -1,0 +1,29 @@
+# dependencies
+node_modules
+.pnpm-store/
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+.pnpm-debug.log*
+debug.log
+
+# local env files
+.env
+.env*.local
+.env.*
+!.env.example
+
+# caches
+.cache
+
+# local agent settings and session data
+.claude/settings.local.json
+.orca/
+
+# Local RuleSync overrides
+/rulesync.local.jsonc
+/.rulesync/rules/*.local.md

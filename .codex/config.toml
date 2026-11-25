@@ -1,0 +1,12 @@
+[mcp_servers.figma]
+url = "https://mcp.figma.com/mcp"
+
+[mcp_servers.rsc-brain]
+url = "http://localhost:8090/mcp"
+
+[mcp_servers.higgsfield]
+url = "https://mcp.higgsfield.ai/mcp"
+
+[mcp_servers.mobile-mcp]
+command = "npx"
+args = [ "-y", "@mobilenext/mobile-mcp@latest" ]

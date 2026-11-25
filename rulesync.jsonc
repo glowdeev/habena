@@ -1,0 +1,24 @@
+{
+  "$schema": "https://github.com/dyoshikawa/rulesync/releases/latest/download/config-schema.json",
+  "targets": {
+    "claudecode": {
+      "rules": {
+        "includeLocalRoot": false,
+      },
+      "mcp": true,
+      "skills": true,
+      "subagents": true,
+    },
+    "codexcli": {
+      "rules": {
+        "includeLocalRoot": false,
+      },
+      "mcp": true,
+      "skills": true,
+      "subagents": true,
+    },
+  },
+  "outputRoots": ["."],
+  "delete": true,
+  "global": false,
+}

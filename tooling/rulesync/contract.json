@@ -1,0 +1,53 @@
+{
+  "targets": ["claudecode", "codexcli"],
+  "features": ["rules", "mcp", "skills", "subagents"],
+  "sharedSkills": [],
+  "claudeOnlySkills": [],
+  "mcpServers": {
+    "figma": { "url": "https://mcp.figma.com/mcp" },
+    "rsc-brain": { "url": "http://localhost:8090/mcp" },
+    "higgsfield": { "url": "https://mcp.higgsfield.ai/mcp" },
+    "mobile-mcp": {
+      "command": "npx",
+      "args": ["-y", "@mobilenext/mobile-mcp@latest"]
+    }
+  },
+  "managedFiles": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".mcp.json",
+    ".codex/config.toml",
+    ".claude/rules/api.md",
+    ".claude/rules/code-style.md",
+    ".claude/rules/forms.md",
+    ".claude/rules/mcp.md",
+    ".claude/rules/product.md",
+    ".claude/rules/structure.md",
+    ".claude/rules/tech.md",
+    ".claude/rules/testing.md"
+  ],
+  "managedNamespaces": {
+    ".codex/config.toml": ["mcp_servers"]
+  },
+  "managedSkillPrefixes": {
+    ".agents/skills": ["harness-"],
+    ".claude/skills": ["harness-"]
+  },
+  "managedSkillNames": {
+    ".agents/skills": [],
+    ".claude/skills": []
+  },
+  "supportingFiles": [],
+  "rootSyntaxMarkers": {
+    "claudecode": [],
+    "codexcli": []
+  },
+  "workflowSemanticMarkers": [],
+  "preservedPaths": [
+    ".claude/settings.local.json",
+    "apps",
+    "packages",
+    "rulesync.local.jsonc",
+    ".rulesync/rules/*.local.md"
+  ]
+}

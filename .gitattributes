@@ -1,0 +1,14 @@
+# Keep formatter and generated-file checks consistent on every platform.
+* text=auto eol=lf
+
+# RuleSync canonical inputs and tooling are formatter-owned LF text.
+/rulesync.jsonc text eol=lf
+.rulesync/** text eol=lf
+tooling/rulesync/** text eol=lf
+
+# RuleSync-generated targets remain committed and reviewable.
+/AGENTS.md text eol=lf linguist-generated=true
+/CLAUDE.md text eol=lf linguist-generated=true
+/.mcp.json text eol=lf linguist-generated=true
+.claude/rules/** text eol=lf linguist-generated=true
+.codex/config.toml text eol=lf linguist-generated=true
