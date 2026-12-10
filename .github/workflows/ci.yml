@@ -36,5 +36,8 @@ jobs:
       - name: Check RuleSync drift
         run: pnpm rulesync:check
 
+      - name: Test agent hooks
+        run: pnpm hooks:test
+
       - name: Test Habena init
         run: pnpm habena:test

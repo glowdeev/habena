@@ -8,6 +8,7 @@
       "mcp": true,
       "skills": true,
       "subagents": true,
+      "hooks": true,
     },
     "codexcli": {
       "rules": {
@@ -16,6 +17,7 @@
       "mcp": true,
       "skills": true,
       "subagents": true,
+      "hooks": true,
     },
   },
   "outputRoots": ["."],

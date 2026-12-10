@@ -91,6 +91,17 @@ Mobile components take a third file when they have behaviour to assert:
 atoms/Button.tsx   atoms/Button.stories.tsx   atoms/Button.test.tsx
 ```
 
+On Expo, each atom has its own folder named after the component. The folder
+holds the component, its story, its test, and its helpers:
+
+```
+apps/expo/src/components/atoms/Button/
+  Button.tsx  Button.stories.tsx  Button.test.tsx
+```
+
+Import an Expo atom by its file, for example `../atoms/Button/Button`. Do not
+add `index.ts` re-export files.
+
 On web a story _is_ the test — `@storybook/addon-vitest` runs it. React Native
 has no portable-stories API, so the two cannot be folded together. Write the
 test when the component takes a callback, renders conditionally, holds local

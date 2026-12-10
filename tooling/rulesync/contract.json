@@ -1,6 +1,6 @@
 {
   "targets": ["claudecode", "codexcli"],
-  "features": ["rules", "mcp", "skills", "subagents"],
+  "features": ["rules", "mcp", "skills", "subagents", "hooks"],
   "sharedSkills": [],
   "claudeOnlySkills": [],
   "mcpServers": {
@@ -17,6 +17,7 @@
     "CLAUDE.md",
     ".mcp.json",
     ".codex/config.toml",
+    ".claude/rules/agent-config.md",
     ".claude/rules/api.md",
     ".claude/rules/code-style.md",
     ".claude/rules/forms.md",
@@ -24,7 +25,11 @@
     ".claude/rules/product.md",
     ".claude/rules/structure.md",
     ".claude/rules/tech.md",
-    ".claude/rules/testing.md"
+    ".claude/rules/testing.md",
+    ".claude/agents/auditor.md",
+    ".codex/agents/auditor.toml",
+    ".claude/settings.json",
+    ".codex/hooks.json"
   ],
   "managedNamespaces": {
     ".codex/config.toml": ["mcp_servers"]

@@ -12,3 +12,6 @@ tooling/rulesync/** text eol=lf
 /.mcp.json text eol=lf linguist-generated=true
 .claude/rules/** text eol=lf linguist-generated=true
 .codex/config.toml text eol=lf linguist-generated=true
+.claude/agents/*.md text eol=lf linguist-generated=true
+.codex/agents/*.toml text eol=lf linguist-generated=true
+.codex/hooks.json text eol=lf linguist-generated=true

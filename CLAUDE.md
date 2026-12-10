@@ -55,6 +55,8 @@ matching files before they change that area:
 | Forms and wizards                         | `forms.md`, `code-style.md`                 |
 | Tests and stories                         | `testing.md`                                |
 | Any TypeScript change                     | `code-style.md`                             |
+| Skills, subagents, hooks, rules, and MCP  | `agent-config.md`                           |
+| Figma designs and MCP servers             | `mcp.md`                                    |
 
 ## Sources of truth
 
@@ -62,6 +64,9 @@ matching files before they change that area:
   `CLAUDE.md`, `.claude/rules/`, `.agents/`, `.claude/`, and `.codex/` through
   RuleSync; do not edit generated instructions directly. Edit the rule sources
   in `.rulesync/rules/`.
+- Add every agent skill to `.rulesync/skills/`, every subagent to
+  `.rulesync/subagents/`, every hook to `.rulesync/hooks.jsonc`, and MCP servers
+  to `.rulesync/mcp.jsonc`. Follow `.claude/rules/agent-config.md`.
 
 ## Repository hygiene
 

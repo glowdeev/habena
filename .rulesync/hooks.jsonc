@@ -1,0 +1,42 @@
+{
+  // Agent hooks for Claude Code and Codex. RuleSync writes them to the `hooks`
+  // key of .claude/settings.json and to .codex/hooks.json. The hook scripts
+  // live in tooling/agent-hooks/. RuleSync replaces the whole `hooks` key, so
+  // declare every hook here: an entry written by hand in .claude/settings.json
+  // is lost on the next `pnpm rulesync:generate`.
+  "version": 1,
+  "hooks": {},
+  "claudecode": {
+    "hooks": {
+      // Block direct edits to the files that RuleSync generates.
+      "preToolUse": [
+        {
+          "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+          "type": "command",
+          "command": "node \"$CLAUDE_PROJECT_DIR/tooling/agent-hooks/protect-generated.mjs\"",
+          "timeout": 10,
+        },
+      ],
+      "stop": [
+        {
+          "type": "command",
+          "command": "node \"$CLAUDE_PROJECT_DIR/tooling/agent-hooks/verify.mjs\"",
+          "timeout": 900,
+        },
+      ],
+    },
+  },
+  "codexcli": {
+    "hooks": {
+      "stop": [
+        {
+          "type": "command",
+          "command": "node \"$(git rev-parse --show-toplevel)/tooling/agent-hooks/verify.mjs\"",
+          "commandWindows": "node tooling/agent-hooks/verify.mjs",
+          "timeout": 900,
+          "statusMessage": "Running typecheck and tests",
+        },
+      ],
+    },
+  },
+}

@@ -11,6 +11,7 @@
     "format:fix": "prettier --write .",
     "habena:init": "node tooling/habena/init.mjs",
     "habena:test": "node --test tooling/habena/init.test.mjs",
+    "hooks:test": "node --test tooling/agent-hooks/hooks.test.mjs",
     "rulesync:preview": "node tooling/rulesync/runner.mjs preview",
     "rulesync:generate": "node tooling/rulesync/runner.mjs generate",
     "rulesync:check": "node tooling/rulesync/runner.mjs check",

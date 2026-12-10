@@ -33,6 +33,7 @@ const defaultContractPath = fileURLToPath(
 const defaultRepositoryRoot = fileURLToPath(new URL("../..", import.meta.url));
 const canonicalSourcePaths = Object.freeze(["rulesync.jsonc", ".rulesync"]);
 const codexConfigRelativePath = ".codex/config.toml";
+const claudeSettingsRelativePath = ".claude/settings.json";
 const rulesyncVersion = "16.10.0";
 const rulesyncEntryUrl = import.meta.resolve("rulesync");
 const rulesyncCliPath = fileURLToPath(
@@ -189,10 +190,11 @@ const generatedFeatureNames = Object.freeze([
   "mcp",
   "skills",
   "subagents",
+  "hooks",
 ]);
 const expectedContract = {
   targets: ["claudecode", "codexcli"],
-  features: ["rules", "mcp", "skills", "subagents"],
+  features: ["rules", "mcp", "skills", "subagents", "hooks"],
   sharedSkills: [],
   claudeOnlySkills: [],
   mcpServers: {
@@ -209,6 +211,7 @@ const expectedContract = {
     "CLAUDE.md",
     ".mcp.json",
     ".codex/config.toml",
+    ".claude/rules/agent-config.md",
     ".claude/rules/api.md",
     ".claude/rules/code-style.md",
     ".claude/rules/forms.md",
@@ -217,6 +220,10 @@ const expectedContract = {
     ".claude/rules/structure.md",
     ".claude/rules/tech.md",
     ".claude/rules/testing.md",
+    ".claude/agents/auditor.md",
+    ".codex/agents/auditor.toml",
+    ".claude/settings.json",
+    ".codex/hooks.json",
   ],
   managedNamespaces: {
     ".codex/config.toml": ["mcp_servers"],
@@ -1393,6 +1400,60 @@ async function createCodexStagedSeed({
   return Object.freeze({ outputPath: resolvedOutputPath });
 }
 
+// RuleSync writes only the `hooks` key of .claude/settings.json and keeps the
+// other keys of the file that it finds. Seed the staged copy from the
+// repository, so that keys such as `permissions` survive promotion.
+async function createClaudeSettingsStagedSeed({
+  repositoryRoot = defaultRepositoryRoot,
+  stagedRoot,
+} = {}) {
+  const resolvedRepositoryRoot = await resolveRepositoryRoot(repositoryRoot);
+  const resolvedStagedRoot = await resolveStagedRoot(
+    stagedRoot,
+    resolvedRepositoryRoot,
+  );
+  const sourcePath = resolveContainedPath(
+    resolvedRepositoryRoot,
+    claudeSettingsRelativePath,
+    "repository Claude settings",
+  );
+  let source = "{}\n";
+  try {
+    const stats = await lstat(sourcePath);
+    if (stats.isSymbolicLink() || !stats.isFile()) {
+      throw invalidOutput(
+        claudeSettingsRelativePath,
+        "repository Claude settings must be a regular file",
+      );
+    }
+    source = await readFile(sourcePath, "utf8");
+  } catch (error) {
+    if (!error || typeof error !== "object" || error.code !== "ENOENT") {
+      throw error;
+    }
+  }
+  const resolvedOutputPath = resolveStagedOutputPath(
+    resolvedStagedRoot,
+    join(resolvedStagedRoot, claudeSettingsRelativePath),
+    resolvedRepositoryRoot,
+  );
+  await prepareStagedOutputPath(resolvedStagedRoot, resolvedOutputPath);
+  try {
+    await rm(resolvedOutputPath, { force: true });
+    await writeFile(resolvedOutputPath, source, {
+      encoding: "utf8",
+      flag: "wx",
+    });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw invalidOutput(
+      claudeSettingsRelativePath,
+      `unable to write staged Claude settings: ${detail}`,
+    );
+  }
+  return Object.freeze({ outputPath: resolvedOutputPath });
+}
+
 function sanitizeDiagnosticText(value, fallback) {
   if (typeof value !== "string" || value.trim().length === 0) {
     return fallback;
@@ -1910,6 +1971,10 @@ try {
     subagents: {
       count: result.subagentsPaths.length,
       paths: result.subagentsPaths.map(normalizePath),
+    },
+    hooks: {
+      count: result.hooksPaths.length,
+      paths: result.hooksPaths.map(normalizePath),
     },
   };
   const totalFiles = Object.values(features).reduce(
@@ -3076,7 +3141,9 @@ async function validateTargetSubagents(outputRoot, contract, target) {
           "Codex subagent must preserve its name, description, and developer instructions",
         );
       }
-      const expectedSandbox = "danger-full-access";
+      // The auditor only reviews, so Codex must not give it write access.
+      const expectedSandbox =
+        expectedName === "auditor" ? "read-only" : "danger-full-access";
       if (document.sandbox_mode !== expectedSandbox) {
         throw invalidOutput(
           relativePath,
@@ -4004,6 +4071,10 @@ async function runStagedRuleSync({
       stagedRoot: outputRoot,
     });
     const codexSeedContent = await readFile(codexSeed.outputPath, "utf8");
+    await createClaudeSettingsStagedSeed({
+      repositoryRoot: resolvedRepositoryRoot,
+      stagedRoot: outputRoot,
+    });
 
     const processContext = {
       configPath: isolatedInput.configPath,

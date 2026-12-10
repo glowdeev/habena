@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "commandWindows": "node tooling/agent-hooks/verify.mjs",
+            "statusMessage": "Running typecheck and tests",
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/tooling/agent-hooks/verify.mjs\"",
+            "timeout": 900
+          }
+        ]
+      }
+    ]
+  }
+}

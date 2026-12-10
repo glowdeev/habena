@@ -9,3 +9,5 @@ node_modules
 /.mcp.json
 /.claude/rules/
 /.codex/config.toml
+/.codex/agents/*.toml
+/.claude/agents/*.md

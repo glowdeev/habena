@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { lstat, readFile } from "node:fs/promises";
+import { lstat, readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -55,7 +55,13 @@ test("loads the RuleSync ownership contract", async () => {
   const contract = await loadManagedContract();
 
   assert.deepEqual(contract.targets, ["claudecode", "codexcli"]);
-  assert.deepEqual(contract.features, ["rules", "mcp", "skills", "subagents"]);
+  assert.deepEqual(contract.features, [
+    "rules",
+    "mcp",
+    "skills",
+    "subagents",
+    "hooks",
+  ]);
   assert.deepEqual(contract.sharedSkills, []);
   assert.deepEqual(contract.claudeOnlySkills, []);
   assert.equal(contract.managedFiles.includes("AGENTS.md"), true);
@@ -79,6 +85,7 @@ test("selects every portable RuleSync surface for both clients", async () => {
       rules: { includeLocalRoot: false },
       skills: true,
       subagents: true,
+      hooks: true,
     });
   }
 });
@@ -125,11 +132,57 @@ test("stages root guidance and MCP without the removed harness workflow", async 
     for (const path of [
       ".agents/skills/harness-run",
       ".claude/skills/harness-run",
-      ".claude/agents",
-      ".codex/agents",
     ]) {
       assert.equal(await exists(join(staged.outputRoot, path)), false, path);
     }
+    assert.deepEqual(await readdir(join(staged.outputRoot, ".claude/agents")), [
+      "auditor.md",
+    ]);
+    assert.deepEqual(await readdir(join(staged.outputRoot, ".codex/agents")), [
+      "auditor.toml",
+    ]);
+    const codexAuditor = parseToml(
+      await readFile(
+        join(staged.outputRoot, ".codex/agents/auditor.toml"),
+        "utf8",
+      ),
+    );
+    assert.equal(codexAuditor.sandbox_mode, "read-only");
+
+    // Both clients run the same Stop hook script, and the staged Claude
+    // settings keep the keys that RuleSync does not own.
+    const settings = JSON.parse(
+      await readFile(join(staged.outputRoot, ".claude/settings.json"), "utf8"),
+    );
+    const committedSettings = JSON.parse(
+      await readRepositoryFile(".claude/settings.json"),
+    );
+    assert.deepEqual(settings.permissions, committedSettings.permissions);
+    const codexHooks = JSON.parse(
+      await readFile(join(staged.outputRoot, ".codex/hooks.json"), "utf8"),
+    );
+    for (const hooks of [settings.hooks, codexHooks.hooks]) {
+      assert.match(
+        hooks.Stop[0].hooks[0].command,
+        /^node .*tooling\/agent-hooks\/verify\.mjs/u,
+      );
+    }
+
+    // Claude Code also blocks direct edits to generated files. RuleSync
+    // replaces the whole `hooks` key, so this hook must come from
+    // .rulesync/hooks.jsonc; a hand-written entry does not survive `generate`.
+    assert.deepEqual(Object.keys(settings.hooks).sort(), [
+      "PreToolUse",
+      "Stop",
+    ]);
+    assert.deepEqual(Object.keys(codexHooks.hooks), ["Stop"]);
+    assert.equal(settings.hooks.PreToolUse.length, 1);
+    const [protect] = settings.hooks.PreToolUse;
+    assert.equal(protect.matcher, "Edit|Write|MultiEdit|NotebookEdit");
+    assert.match(
+      protect.hooks[0].command,
+      /^node .*tooling\/agent-hooks\/protect-generated\.mjs/u,
+    );
     for (const rootPath of ["AGENTS.md", "CLAUDE.md"]) {
       const source = await readFile(join(staged.outputRoot, rootPath), "utf8");
       assert.doesNotMatch(source, /harness-run|Orca/u, rootPath);

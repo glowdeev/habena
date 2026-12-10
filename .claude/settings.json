@@ -23,7 +23,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-generated.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tooling/agent-hooks/protect-generated.mjs\"",
             "timeout": 10
           }
         ]
@@ -34,8 +34,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/typecheck-on-stop.mjs\"",
-            "timeout": 300
+            "command": "node \"$CLAUDE_PROJECT_DIR/tooling/agent-hooks/verify.mjs\"",
+            "timeout": 900
           }
         ]
       }

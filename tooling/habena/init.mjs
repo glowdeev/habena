@@ -83,6 +83,7 @@ const candidates = [
   ...(await listFiles(join(root, ".rulesync"))),
   join(root, ".claude/settings.json"),
   ...(await listFiles(join(root, "tooling/rulesync"))),
+  ...(await listFiles(join(root, "tooling/agent-hooks"))),
 ];
 const changed = [];
 for (const path of candidates) {

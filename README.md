@@ -1,38 +1,43 @@
 # Habena
 
 Habena es una plantilla de configuración para agentes de programación con IA.
-Reúne las reglas, los servidores MCP y los hooks que usan Claude Code y Codex
-en un proyecto. El objetivo es que otro proyecto pueda adoptar esta
-configuración en pocos minutos.
+Reúne las reglas, los servidores MCP, los hooks y un subagente revisor que usan
+Claude Code y Codex en un proyecto. El objetivo es que otro proyecto pueda
+adoptar esta configuración en pocos minutos.
 
 El nombre viene del latín _habena_, que significa «rienda». La configuración
 guía al agente, igual que una rienda guía a un caballo.
 
 ## Qué contiene
 
-| Ruta                                  | Propósito                                                                                         |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `rulesync.jsonc`                      | Configuración de RuleSync: destinos (`claudecode`, `codexcli`) y funciones activas.               |
-| `.rulesync/rules/project-guidance.md` | Regla raíz. Genera `AGENTS.md` y `CLAUDE.md`.                                                     |
-| `.rulesync/rules/*.md`                | Reglas por área (`api`, `code-style`, `forms`, `mcp`, `product`, `structure`, `tech`, `testing`). |
-| `.rulesync/mcp.jsonc`                 | Lista canónica de servidores MCP.                                                                 |
-| `tooling/rulesync/runner.mjs`         | Ejecutor fijado de RuleSync, con los comandos `preview`, `generate` y `check`.                    |
-| `tooling/rulesync/contract.json`      | Contrato de archivos generados y servidores MCP aprobados.                                        |
-| `tooling/rulesync/runner.test.mjs`    | Pruebas del ejecutor y del contrato.                                                              |
-| `tooling/habena/init.mjs`             | Script que cambia el nombre y el alcance de paquetes de la plantilla.                             |
-| `tooling/habena/init.test.mjs`        | Prueba del script de inicio.                                                                      |
-| `tooling/habena/placeholders.json`    | Valores de marcador actuales. El script de inicio lo lee y lo actualiza.                          |
-| `.claude/settings.json`               | Permisos de Claude Code y registro de los dos hooks.                                              |
-| `.claude/hooks/protect-generated.mjs` | Hook que bloquea la edición directa de archivos generados.                                        |
-| `.claude/hooks/typecheck-on-stop.mjs` | Hook que ejecuta `pnpm typecheck` antes de que Claude termine.                                    |
-| `AGENTS.md`, `CLAUDE.md`              | Instrucciones raíz generadas para Codex y Claude Code.                                            |
-| `.claude/rules/*.md`                  | Reglas por área generadas para Claude Code.                                                       |
-| `.mcp.json`, `.codex/config.toml`     | Servidores MCP generados para Claude Code y Codex.                                                |
-| `.github/workflows/ci.yml`            | CI: pruebas de RuleSync, control de deriva y prueba del script de inicio.                         |
-| `.gitattributes`, `.gitignore`        | Finales de línea LF y entradas ignoradas.                                                         |
-| `.prettierignore`                     | Excluye los archivos generados del formateo.                                                      |
-| `package.json`, `pnpm-lock.yaml`      | Scripts y dependencias de desarrollo.                                                             |
-| `.nvmrc`                              | Versión de Node (`22.21.0`).                                                                      |
+| Ruta                                        | Propósito                                                                                                         |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `rulesync.jsonc`                            | Configuración de RuleSync: destinos (`claudecode`, `codexcli`) y funciones activas.                               |
+| `.rulesync/rules/project-guidance.md`       | Regla raíz. Genera `AGENTS.md` y `CLAUDE.md`.                                                                     |
+| `.rulesync/rules/*.md`                      | Reglas por área (`agent-config`, `api`, `code-style`, `forms`, `mcp`, `product`, `structure`, `tech`, `testing`). |
+| `.rulesync/mcp.jsonc`                       | Lista canónica de servidores MCP.                                                                                 |
+| `.rulesync/hooks.jsonc`                     | Lista canónica de hooks de Claude Code y Codex.                                                                   |
+| `.rulesync/subagents/auditor.md`            | Subagente `auditor`: revisa el trabajo terminado y no edita archivos.                                             |
+| `tooling/rulesync/runner.mjs`               | Ejecutor fijado de RuleSync, con los comandos `preview`, `generate` y `check`.                                    |
+| `tooling/rulesync/contract.json`            | Contrato de archivos generados y servidores MCP aprobados.                                                        |
+| `tooling/rulesync/runner.test.mjs`          | Pruebas del ejecutor y del contrato.                                                                              |
+| `tooling/agent-hooks/verify.mjs`            | Hook de parada: ejecuta `pnpm typecheck` y las pruebas de la API antes de que el agente termine.                  |
+| `tooling/agent-hooks/protect-generated.mjs` | Hook que bloquea la edición directa de archivos generados.                                                        |
+| `tooling/agent-hooks/hooks.test.mjs`        | Pruebas de los dos hooks.                                                                                         |
+| `tooling/habena/init.mjs`                   | Script que cambia el nombre y el alcance de paquetes de la plantilla.                                             |
+| `tooling/habena/init.test.mjs`              | Prueba del script de inicio.                                                                                      |
+| `tooling/habena/placeholders.json`          | Valores de marcador actuales. El script de inicio lo lee y lo actualiza.                                          |
+| `.claude/settings.json`                     | Permisos de Claude Code, escritos a mano. RuleSync genera su clave `hooks`.                                       |
+| `AGENTS.md`, `CLAUDE.md`                    | Instrucciones raíz generadas para Codex y Claude Code.                                                            |
+| `.claude/rules/*.md`                        | Reglas por área generadas para Claude Code.                                                                       |
+| `.claude/agents/`, `.codex/agents/`         | Subagente generado para Claude Code y Codex.                                                                      |
+| `.mcp.json`, `.codex/config.toml`           | Servidores MCP generados para Claude Code y Codex.                                                                |
+| `.codex/hooks.json`                         | Hooks generados para Codex.                                                                                       |
+| `.github/workflows/ci.yml`                  | CI: pruebas de RuleSync, control de deriva, pruebas de los hooks y prueba del script de inicio.                   |
+| `.gitattributes`, `.gitignore`              | Finales de línea LF y entradas ignoradas.                                                                         |
+| `.prettierignore`                           | Excluye los archivos generados del formateo.                                                                      |
+| `package.json`, `pnpm-lock.yaml`            | Scripts y dependencias de desarrollo.                                                                             |
+| `.nvmrc`                                    | Versión de Node (`22.21.0`).                                                                                      |
 
 ## Cómo funciona
 
@@ -46,6 +51,8 @@ edita solo esas fuentes. El ejecutor `tooling/rulesync/runner.mjs` usa RuleSync
 .rulesync/rules/project-guidance.md  →  AGENTS.md, CLAUDE.md
 .rulesync/rules/<área>.md            →  .claude/rules/<área>.md
 .rulesync/mcp.jsonc                  →  .mcp.json, .codex/config.toml
+.rulesync/subagents/<nombre>.md      →  .claude/agents/<nombre>.md, .codex/agents/<nombre>.toml
+.rulesync/hooks.jsonc                →  clave `hooks` de .claude/settings.json, .codex/hooks.json
 ```
 
 Los archivos generados se confirman en Git. El comando `pnpm rulesync:check`
@@ -56,25 +63,62 @@ Las reglas por área solo se generan para Claude Code. Claude Code las carga
 cuando trabaja en rutas que coinciden con su campo `globs`. La regla raíz indica
 a los otros agentes qué archivo de `.claude/rules/` deben leer en cada área.
 
-### Los dos hooks de Claude Code
+### Los dos hooks
 
-`protect-generated.mjs` se ejecuta antes de cada `Edit`, `Write`, `MultiEdit` o
-`NotebookEdit`. Lee `managedFiles` de `tooling/rulesync/contract.json`. Si el
-archivo de destino está en esa lista o dentro de `.claude/rules/`, el hook sale
-con código 2 y Claude no puede editarlo. El mensaje le dice que edite la fuente
-en `.rulesync/` y que ejecute `pnpm rulesync:generate`. Si el contrato no
-existe, el hook no bloquea nada.
+Los hooks se declaran en `.rulesync/hooks.jsonc`. RuleSync los escribe en la
+clave `hooks` de `.claude/settings.json` y en `.codex/hooks.json`. Los scripts
+están en `tooling/agent-hooks/` y usan Node.js. Por eso funcionan igual en
+Claude Code y en Codex, en cualquier sistema.
 
-`typecheck-on-stop.mjs` se ejecuta cuando Claude quiere terminar. Hace lo
-siguiente, en este orden:
+RuleSync reemplaza toda la clave `hooks` de `.claude/settings.json`. Un hook
+escrito a mano en ese archivo desaparece la próxima vez que usted ejecuta
+`pnpm rulesync:generate`. Las otras claves, como `permissions`, se conservan.
+Edite esas claves en el propio archivo.
 
-1. Si Claude ya se detuvo una vez por este hook, lo deja terminar.
-2. Si el `package.json` raíz no tiene un script `typecheck`, sale con código 0
-   y no hace nada.
-3. Si `git status --porcelain` no muestra archivos `.ts`, `.tsx`, `.mts` o
-   `.cts` cambiados, sale con código 0.
-4. En otro caso, ejecuta `pnpm typecheck`. Si falla, sale con código 2 y envía
-   los errores a Claude para que los corrija.
+`protect-generated.mjs` solo se usa en Claude Code. Se ejecuta antes de cada
+`Edit`, `Write`, `MultiEdit` o `NotebookEdit`. Lee `managedFiles` de
+`tooling/rulesync/contract.json`. Si el archivo de destino está en esa lista o
+dentro de `.claude/rules/`, el hook sale con código 2 y Claude no puede
+editarlo. El mensaje le dice que edite la fuente en `.rulesync/` y que ejecute
+`pnpm rulesync:generate`. Si el contrato no existe, el hook no bloquea nada. El
+hook permite editar `.claude/settings.json`, porque sus permisos se escriben a
+mano.
+
+`verify.mjs` se usa en Claude Code y en Codex. Se ejecuta cuando el agente
+quiere terminar. Hace lo siguiente, en este orden:
+
+1. Si el agente ya se detuvo una vez por este hook, lo deja terminar.
+2. Busca las comprobaciones que el proyecto define: el script `typecheck` del
+   `package.json` raíz y el script `test` del paquete `@acme/api` en
+   `packages/api`. Si no existe ninguna, sale con código 0 y no hace nada.
+3. Reúne los archivos cambiados: los cambios sin confirmar, los archivos
+   nuevos (también dentro de carpetas nuevas) y los commits de la rama que
+   todavía no están en `main`.
+4. Si ningún archivo cambiado es código o configuración de compilación
+   (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `turbo.json`,
+   `tsconfig*.json`), sale con código 0.
+5. Ejecuta `pnpm typecheck`. Si cambió un archivo de `packages/` o un archivo
+   de compilación de la raíz, ejecuta también `pnpm -F @acme/api test`.
+6. Si una comprobación falla, sale con código 2 y envía los errores al agente
+   para que los corrija.
+
+El hook no ejecuta la suite completa (`pnpm test`). Esa suite es trabajo de la
+CI. Codex solo ejecuta un hook del proyecto después de que usted lo aprueba con
+`/hooks`.
+
+### El subagente `auditor`
+
+`.rulesync/subagents/auditor.md` define un subagente de solo lectura para
+Claude Code y Codex. El subagente revisa el diff actual contra la tarea y las
+reglas del proyecto. Ejecuta las comprobaciones que correspondan y devuelve un
+veredicto (`APPROVED` o `CHANGES_REQUESTED`) con sus hallazgos. No edita
+archivos.
+
+- En Claude Code no tiene las herramientas de edición. Usa
+  `permissionMode: bypassPermissions` para ejecutar comprobaciones sin pedir
+  confirmación. Cambie ese campo si usted prefiere confirmar cada comando.
+- En Codex usa `sandbox_mode = "read-only"`. El ejecutor falla si ese valor
+  cambia.
 
 ### Los cuatro servidores MCP
 
@@ -104,7 +148,8 @@ La regla `.rulesync/rules/mcp.md` explica cuándo usar cada servidor.
    ```
 
    El script reemplaza el nombre `Acme` y el alcance `@acme` en `.rulesync/`,
-   `.claude/settings.json` y `tooling/rulesync/`. También reemplaza los
+   `.claude/settings.json`, `tooling/rulesync/` y `tooling/agent-hooks/`.
+   También reemplaza los
    identificadores en minúsculas, como `acme-app` o `acme_app`. Si el campo
    `name` de `package.json` todavía es `habena`, lo cambia (por ejemplo, a
    `mi-app`). Después ejecuta el generador. Imprime la lista de archivos que
@@ -139,21 +184,26 @@ El proyecto debe usar pnpm y tener un `package.json` en la raíz.
    ```
    rulesync.jsonc
    .rulesync/mcp.jsonc
-   .rulesync/rules/            (los nueve archivos)
+   .rulesync/hooks.jsonc
+   .rulesync/rules/            (los diez archivos)
+   .rulesync/subagents/auditor.md
    tooling/rulesync/contract.json
    tooling/rulesync/runner.mjs
    tooling/rulesync/runner.test.mjs
+   tooling/agent-hooks/verify.mjs
+   tooling/agent-hooks/protect-generated.mjs
+   tooling/agent-hooks/hooks.test.mjs
    tooling/habena/init.mjs
    tooling/habena/placeholders.json
    .claude/settings.json
-   .claude/hooks/protect-generated.mjs
-   .claude/hooks/typecheck-on-stop.mjs
    .nvmrc                      (si el proyecto no tiene uno)
    ```
 
    No copie los archivos generados. El generador los crea. No copie
    `tooling/habena/init.test.mjs`: solo prueba la plantilla. Si el proyecto ya
-   tiene `.claude/settings.json`, combine los permisos y los hooks a mano.
+   tiene `.claude/settings.json`, combine los permisos a mano. Pase los hooks
+   de ese archivo a `.rulesync/hooks.jsonc`, porque el generador reemplaza la
+   clave `hooks`.
 
 2. Combine estos scripts en el `package.json` raíz:
 
@@ -161,6 +211,7 @@ El proyecto debe usar pnpm y tener un `package.json` en la raíz.
    {
      "scripts": {
        "habena:init": "node tooling/habena/init.mjs",
+       "hooks:test": "node --test tooling/agent-hooks/hooks.test.mjs",
        "rulesync:preview": "node tooling/rulesync/runner.mjs preview",
        "rulesync:generate": "node tooling/rulesync/runner.mjs generate",
        "rulesync:check": "node tooling/rulesync/runner.mjs check",
@@ -214,6 +265,9 @@ El proyecto debe usar pnpm y tener un `package.json` en la raíz.
    /.mcp.json text eol=lf linguist-generated=true
    .claude/rules/** text eol=lf linguist-generated=true
    .codex/config.toml text eol=lf linguist-generated=true
+   .claude/agents/*.md text eol=lf linguist-generated=true
+   .codex/agents/*.toml text eol=lf linguist-generated=true
+   .codex/hooks.json text eol=lf linguist-generated=true
    ```
 
 6. Añada este fragmento a `.prettierignore`:
@@ -224,6 +278,8 @@ El proyecto debe usar pnpm y tener un `package.json` en la raíz.
    /.mcp.json
    /.claude/rules/
    /.codex/config.toml
+   /.codex/agents/*.toml
+   /.claude/agents/*.md
    ```
 
 7. Añada este trabajo a su flujo de CI. Ajuste los pasos de instalación si su
@@ -242,6 +298,7 @@ El proyecto debe usar pnpm y tener un `package.json` en la raíz.
        - run: pnpm install --frozen-lockfile
        - run: pnpm rulesync:test
        - run: pnpm rulesync:check
+       - run: pnpm hooks:test
    ```
 
    La prueba `declares RuleSync checks in project automation` busca un trabajo
@@ -252,10 +309,16 @@ El proyecto debe usar pnpm y tener un `package.json` en la raíz.
    proyecto existente, el script no cambia el nombre de `package.json`.
    Complete `product.md` y el contexto del proyecto, y ejecute
    `pnpm rulesync:generate`. Si el proyecto ya tiene `AGENTS.md`,
-   `CLAUDE.md`, `.mcp.json` o `.codex/config.toml`, el generador los reemplaza.
-   Pase antes su contenido útil a las fuentes de `.rulesync/`. En
-   `.codex/config.toml`, el generador conserva las tablas que no son
-   `mcp_servers`.
+   `CLAUDE.md`, `.mcp.json`, `.codex/config.toml` o `.codex/hooks.json`, el
+   generador los reemplaza. Pase antes su contenido útil a las fuentes de
+   `.rulesync/`. En `.codex/config.toml`, el generador conserva las tablas que
+   no son `mcp_servers`. En `.claude/settings.json`, conserva todas las claves
+   menos `hooks`.
+
+   El generador no cambia ni borra otros subagentes que ya existan en
+   `.claude/agents/` o `.codex/agents/`. Aun así, páselos a
+   `.rulesync/subagents/`, para que Claude Code y Codex reciban el mismo
+   subagente desde una sola fuente.
 
 ## Cómo añadir, cambiar o quitar una regla
 
@@ -278,7 +341,7 @@ de `tooling/rulesync/runner.mjs`. Las dos listas deben ser idénticas.
 Atención: si no añade la regla a `managedFiles`, el generador no crea
 `.claude/rules/<nombre>.md` y no muestra ningún error. Si la añade solo a
 `contract.json`, el generador falla con un error de contrato
-(`$.managedFiles: expected exactly 12 entries`).
+(`$.managedFiles: expected exactly 17 entries`).
 
 **Cambiar una regla:** edite el archivo en `.rulesync/rules/` y ejecute
 `pnpm rulesync:generate`. No edite `.claude/rules/`, `AGENTS.md` ni `CLAUDE.md`.
@@ -294,6 +357,39 @@ Atención: si no añade la regla a `managedFiles`, el generador no crea
 5. Ejecute `pnpm rulesync:generate` y `pnpm rulesync:check`.
 
 Si borra la fuente pero deja la entrada en `managedFiles`, el generador falla.
+
+## Cómo añadir un subagente
+
+1. Cree `.rulesync/subagents/<nombre>.md`. Use el frontmatter de `auditor.md`:
+   `targets`, `name`, `description` y los campos de cada herramienta bajo
+   `claudecode:` y `codexcli:`.
+2. Añada `".claude/agents/<nombre>.md"` y `".codex/agents/<nombre>.toml"` a
+   `managedFiles` en `contract.json` y en `runner.mjs`.
+3. Ejecute `pnpm rulesync:generate`, `pnpm rulesync:check` y
+   `pnpm rulesync:test`.
+
+El ejecutor comprueba dos campos de cada subagente de Codex. `approval_policy`
+debe ser `never`. `sandbox_mode` debe ser `read-only` para `auditor` y
+`danger-full-access` para los demás. Si un subagente nuevo necesita otro valor,
+cambie esa comprobación en `validateTargetSubagents`, en `runner.mjs`. La
+prueba `stages root guidance and MCP without the removed harness workflow`
+espera solo el subagente `auditor`; actualícela también.
+
+## Cómo añadir o cambiar un hook
+
+1. Escriba el script en `tooling/agent-hooks/`, en Node.js.
+2. Declare el hook en `.rulesync/hooks.jsonc`, bajo `claudecode.hooks` o
+   `codexcli.hooks`. Los nombres de los eventos van en camelCase, por ejemplo
+   `preToolUse` o `stop`. El campo `matcher` limita un hook a ciertas
+   herramientas.
+3. Ejecute `pnpm rulesync:generate` y `pnpm rulesync:check`.
+4. Añada los casos del hook a `tooling/agent-hooks/hooks.test.mjs` y ejecute
+   `pnpm hooks:test`.
+
+No añada hooks a mano en `.claude/settings.json` ni en `.codex/hooks.json`. El
+generador reemplaza esos hooks. La prueba de `runner.test.mjs` que revisa los
+hooks espera los eventos `PreToolUse` y `Stop` en Claude Code y `Stop` en
+Codex. Si añade o quita un evento, actualice esa prueba.
 
 ## Cómo añadir o quitar un servidor MCP
 
@@ -319,12 +415,16 @@ Después ejecute `pnpm rulesync:generate`, `pnpm rulesync:test` y
 - Node `^22.21.0 || ^24.0.0` y pnpm `10.19.0`.
 - El generador trabaja en una carpeta temporal del sistema. Ejecuta RuleSync en
   un proceso aparte que no tiene acceso a la red.
-- **Hook de `typecheck`:** el hook de parada solo actúa si el `package.json`
-  raíz tiene un script `typecheck`. Sin ese script, no hace nada. Con ese
-  script, solo actúa si `git status --porcelain` muestra un archivo TypeScript
-  cambiado. Git muestra una carpeta nueva sin seguimiento como una sola línea
-  (`?? src/`), así que los archivos `.ts` dentro de una carpeta nueva no
-  activan el hook hasta que los añade con `git add`. El hook necesita Git.
+- **Hook de parada:** `verify.mjs` solo ejecuta las comprobaciones que el
+  proyecto define. Sin un script `typecheck` en el `package.json` raíz y sin un
+  paquete `@acme/api` con script `test`, no hace nada. El hook necesita Git.
+  Compara la rama con `origin/main` y, si esa referencia no existe, con `main`.
+- **Un directorio por sesión:** el hook de parada revisa todo el directorio de
+  trabajo, no solo los cambios de la sesión que termina. Si dos sesiones de
+  agentes comparten el mismo directorio, una puede quedar bloqueada por los
+  cambios a medias de la otra. Use un worktree de Git para cada sesión.
+- **Hooks de Codex:** Codex no ejecuta los hooks del proyecto hasta que usted
+  los aprueba con `/hooks`.
 - **`rsc-brain`:** es un servidor de memoria local en
   `http://localhost:8090/mcp`. En una máquina que no lo tiene, Claude Code y
   Codex lo muestran como no disponible. Es normal y no es un error de
@@ -351,6 +451,7 @@ Después ejecute `pnpm rulesync:generate`, `pnpm rulesync:test` y
 | `pnpm rulesync:generate`                            | Genera los archivos a partir de las fuentes de `.rulesync/`.          |
 | `pnpm rulesync:check`                               | Falla si los archivos generados no coinciden con las fuentes.         |
 | `pnpm rulesync:test`                                | Ejecuta las pruebas del ejecutor y del contrato.                      |
+| `pnpm hooks:test`                                   | Ejecuta las pruebas de los dos hooks.                                 |
 | `pnpm format`                                       | Comprueba el formato con Prettier.                                    |
 | `pnpm format:fix`                                   | Corrige el formato con Prettier.                                      |
 
