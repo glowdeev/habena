@@ -1,0 +1,24 @@
+# Git hooks. Installed by `pnpm install` (see the root postinstall script).
+#
+# Commits must stay fast. Formatting is auto-fixed on commit; pre-push keeps
+# local feedback to lint and typecheck while CI owns the test suites.
+#
+# Skip in an emergency with `--no-verify`, or `LEFTHOOK=0 git commit`.
+
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: "*.{js,jsx,ts,tsx,mts,cts,json,jsonc,md,css,yml,yaml}"
+      # Call the script directly. On Windows, the pnpm and prettier command
+      # wrappers reject the long command line of a commit with many files.
+      run: node node_modules/prettier/bin/prettier.cjs --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+pre-push:
+  parallel: true
+  commands:
+    lint:
+      run: pnpm lint
+    typecheck:
+      run: pnpm typecheck

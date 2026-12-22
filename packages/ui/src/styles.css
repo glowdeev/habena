@@ -1,0 +1,18 @@
+/* Tailwind entry for Storybook only. Consuming apps import their own. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@acme/tailwind-config/global";
+@import "@acme/tailwind-config/web";
+@import "@acme/tailwind-config/fonts";
+
+@source "./**/*.{ts,tsx}";
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+@custom-variant auto (&:where(.auto, .auto *));
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+}

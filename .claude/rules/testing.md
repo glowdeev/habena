@@ -4,7 +4,6 @@ paths:
   - '**/*.test.tsx'
   - '**/*.stories.tsx'
   - packages/testing/**
-  - packages/api/src/utils/testing.ts
 ---
 # Testing
 
@@ -58,8 +57,8 @@ beforeEach(async () => {
 
 Auth in procedure tests is a plain object built with `createTestSession(user)`.
 Reuse the existing test database and session infrastructure. The authentication
-integration test in `packages/auth/src/index.test.ts` uses PGlite and stubs the
-email transport to verify the code, account creation, and replay protection.
+integration test in `packages/auth/src/index.test.ts` uses PGlite to verify
+account creation, sign-in, a wrong password, and a duplicate email.
 
 In feature work, exercise ownership, persisted values, and any multi-record
 transactions through the procedure that owns the rule. Apply the global utility

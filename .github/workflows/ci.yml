@@ -11,24 +11,108 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# You can leverage Vercel Remote Caching with Turbo to speed up your builds
+# @link https://turborepo.com/docs/core-concepts/remote-caching#remote-caching-on-vercel-builds
 env:
   FORCE_COLOR: 3
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
 
 jobs:
-  rulesync:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      - uses: pnpm/action-setup@v4
+      - name: Setup
+        uses: ./tooling/github/setup
 
-      - uses: actions/setup-node@v6
+      - name: Copy env
+        shell: bash
+        run: cp .env.example .env
+
+      - name: Lint
+        run: pnpm lint && pnpm lint:ws
+
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup
+        uses: ./tooling/github/setup
+
+      - name: Format
+        run: pnpm format
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup
+        uses: ./tooling/github/setup
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+  test:
+    runs-on: ubuntu-latest
+    # A hung test otherwise runs until GitHub's six-hour job limit.
+    timeout-minutes: 30
+    steps:
+      # Cold Jest transforms need extra space on the hosted runner.
+      - name: Free space on the hosted runner
+        run: sudo rm -rf /usr/local/lib/android/sdk
+
+      - uses: actions/checkout@v5
+
+      - name: Setup
+        uses: ./tooling/github/setup
+
+      # Turbo replays unchanged packages; Jest reuses React Native transforms.
+      - name: Restore test caches
+        uses: actions/cache@v6
         with:
-          node-version-file: ".nvmrc"
-          cache: pnpm
+          path: |
+            .turbo/cache
+            apps/expo/.cache/jest
+          key: test-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: test-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
 
-      - name: Install
-        run: pnpm install --frozen-lockfile
+      # API tests run against PGlite in-process — no service container, no secrets.
+      - name: Test
+        run: pnpm test --filter='!@acme/ui'
+
+  # Keep Chromium from competing with PGlite schema setup and Expo transforms.
+  test-web-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Leave room for Chromium's temporary profiles and Vite caches.
+      - name: Free space on the hosted runner
+        run: sudo rm -rf /usr/local/lib/android/sdk
+
+      - uses: actions/checkout@v5
+
+      - name: Setup
+        uses: ./tooling/github/setup
+
+      - name: Install Playwright Chromium
+        run: pnpm -F @acme/ui exec playwright install --with-deps chromium
+
+      - name: Test web UI
+        run: pnpm -F @acme/ui test
+
+  rulesync:
+    runs-on: ubuntu-latest
+    env:
+      TURBO_TOKEN: ""
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup
+        uses: ./tooling/github/setup
 
       - name: Test RuleSync
         run: pnpm rulesync:test

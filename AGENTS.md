@@ -3,8 +3,8 @@
 ## Project context
 
 Replace this paragraph with two or three sentences about the project: what Acme
-does, who uses it, and which existing flow is the reference implementation for
-new work (for example, the Expo and Next.js authentication flows as the
+does, who uses it, and, once one exists, which flow is the reference
+implementation for new work (for example, an authentication flow as the
 reference for multi-step forms). Read `.claude/rules/product.md` for the product
 scope and `.claude/rules/forms.md` for the form conventions.
 

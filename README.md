@@ -1,43 +1,81 @@
 # Habena
 
-Habena es una plantilla de configuración para agentes de programación con IA.
-Reúne las reglas, los servidores MCP, los hooks y un subagente revisor que usan
-Claude Code y Codex en un proyecto. El objetivo es que otro proyecto pueda
-adoptar esta configuración en pocos minutos.
+Habena es una plantilla para empezar un proyecto con agentes de programación
+con IA. Tiene dos partes:
+
+- **La configuración de los agentes.** Las reglas, los servidores MCP, los hooks
+  y un subagente revisor que usan Claude Code y Codex.
+- **El monorepo.** Una aplicación web (Next.js), una aplicación móvil (Expo),
+  una API compartida (tRPC), la base de datos (Drizzle), la autenticación
+  (Better Auth) y los átomos del sistema de diseño de las dos plataformas.
+
+Un proyecto nuevo empieza con las dos partes. Un proyecto que ya existe puede
+adoptar solo la configuración de los agentes en pocos minutos.
 
 El nombre viene del latín _habena_, que significa «rienda». La configuración
 guía al agente, igual que una rienda guía a un caballo.
 
 ## Qué contiene
 
-| Ruta                                        | Propósito                                                                                                         |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `rulesync.jsonc`                            | Configuración de RuleSync: destinos (`claudecode`, `codexcli`) y funciones activas.                               |
-| `.rulesync/rules/project-guidance.md`       | Regla raíz. Genera `AGENTS.md` y `CLAUDE.md`.                                                                     |
-| `.rulesync/rules/*.md`                      | Reglas por área (`agent-config`, `api`, `code-style`, `forms`, `mcp`, `product`, `structure`, `tech`, `testing`). |
-| `.rulesync/mcp.jsonc`                       | Lista canónica de servidores MCP.                                                                                 |
-| `.rulesync/hooks.jsonc`                     | Lista canónica de hooks de Claude Code y Codex.                                                                   |
-| `.rulesync/subagents/auditor.md`            | Subagente `auditor`: revisa el trabajo terminado y no edita archivos.                                             |
-| `tooling/rulesync/runner.mjs`               | Ejecutor fijado de RuleSync, con los comandos `preview`, `generate` y `check`.                                    |
-| `tooling/rulesync/contract.json`            | Contrato de archivos generados y servidores MCP aprobados.                                                        |
-| `tooling/rulesync/runner.test.mjs`          | Pruebas del ejecutor y del contrato.                                                                              |
-| `tooling/agent-hooks/verify.mjs`            | Hook de parada: ejecuta `pnpm typecheck` y las pruebas de la API antes de que el agente termine.                  |
-| `tooling/agent-hooks/protect-generated.mjs` | Hook que bloquea la edición directa de archivos generados.                                                        |
-| `tooling/agent-hooks/hooks.test.mjs`        | Pruebas de los dos hooks.                                                                                         |
-| `tooling/habena/init.mjs`                   | Script que cambia el nombre y el alcance de paquetes de la plantilla.                                             |
-| `tooling/habena/init.test.mjs`              | Prueba del script de inicio.                                                                                      |
-| `tooling/habena/placeholders.json`          | Valores de marcador actuales. El script de inicio lo lee y lo actualiza.                                          |
-| `.claude/settings.json`                     | Permisos de Claude Code, escritos a mano. RuleSync genera su clave `hooks`.                                       |
-| `AGENTS.md`, `CLAUDE.md`                    | Instrucciones raíz generadas para Codex y Claude Code.                                                            |
-| `.claude/rules/*.md`                        | Reglas por área generadas para Claude Code.                                                                       |
-| `.claude/agents/`, `.codex/agents/`         | Subagente generado para Claude Code y Codex.                                                                      |
-| `.mcp.json`, `.codex/config.toml`           | Servidores MCP generados para Claude Code y Codex.                                                                |
-| `.codex/hooks.json`                         | Hooks generados para Codex.                                                                                       |
-| `.github/workflows/ci.yml`                  | CI: pruebas de RuleSync, control de deriva, pruebas de los hooks y prueba del script de inicio.                   |
-| `.gitattributes`, `.gitignore`              | Finales de línea LF y entradas ignoradas.                                                                         |
-| `.prettierignore`                           | Excluye los archivos generados del formateo.                                                                      |
-| `package.json`, `pnpm-lock.yaml`            | Scripts y dependencias de desarrollo.                                                                             |
-| `.nvmrc`                                    | Versión de Node (`22.21.0`).                                                                                      |
+### El monorepo
+
+| Ruta                                                       | Propósito                                                                                                                                          |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/nextjs`                                              | Aplicación web con Next.js (App Router). Monta la API en `/api/trpc`, la autenticación en `/api/auth` y la documentación de la API en `/api-docs`. |
+| `apps/expo`                                                | Aplicación móvil con Expo y expo-router. Usa NativeWind, Reanimated y Storybook en el dispositivo.                                                 |
+| `apps/expo/src/components/atoms/`                          | Los 36 átomos móviles. Cada átomo tiene su historia; todos menos `Skeleton` y `Spinner` tienen su prueba.                                          |
+| `apps/expo/src/components/icons/`                          | Los 34 iconos nativos. `pnpm icons:generate` los genera; no los edite a mano.                                                                      |
+| `packages/ui`                                              | Sistema de diseño web: 33 átomos con sus historias, los iconos, los hooks de formularios y las utilidades.                                         |
+| `packages/api`                                             | API tRPC. `src/root.ts` empieza sin routers; cada entidad añade el suyo en `src/router/`.                                                          |
+| `packages/auth`                                            | Better Auth con correo y contraseña, y el plugin de Expo.                                                                                          |
+| `packages/db`                                              | Cliente y esquema de Drizzle. `pnpm auth:generate` genera `src/auth-schema.ts`.                                                                    |
+| `packages/validators`                                      | Esquemas de Zod compartidos. Empieza vacío.                                                                                                        |
+| `packages/testing`                                         | Base de datos de pruebas en memoria (PGlite), `seedUser` y `createTestSession`.                                                                    |
+| `tooling/tailwind`                                         | Tema compartido. `figma-variables.json` es la fuente; el generador escribe `global.css` y `tokens.ts`.                                             |
+| `tooling/icons`                                            | Generador de los iconos nativos a partir de los iconos web.                                                                                        |
+| `tooling/eslint`, `tooling/prettier`, `tooling/typescript` | Configuración compartida de ESLint, Prettier y TypeScript.                                                                                         |
+| `tooling/github/setup`                                     | Acción compuesta que instala pnpm, Node y las dependencias en la CI.                                                                               |
+| `turbo/generators`                                         | Generador de paquetes nuevos (`pnpm turbo gen init`).                                                                                              |
+| `docker-compose.yml`, `.env.example`                       | PostgreSQL local en el puerto 5435 y las variables de entorno.                                                                                     |
+| `pnpm-workspace.yaml`, `turbo.json`                        | Espacios de trabajo, catálogo de versiones y tareas de Turborepo.                                                                                  |
+| `lefthook.yml`                                             | Hooks de Git: formato al confirmar; lint y tipos antes de enviar.                                                                                  |
+
+La plantilla solo trae átomos. Las carpetas `molecules`, `organisms`,
+`templates` y `pages` existen, pero están vacías. La ruta de entrada de cada
+aplicación está en blanco. Los textos y las imágenes de las historias son de
+ejemplo. No hay pantallas de inicio de sesión: la autenticación solo tiene el
+servidor y los clientes.
+
+### La configuración de los agentes
+
+| Ruta                                        | Propósito                                                                                                              |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `rulesync.jsonc`                            | Configuración de RuleSync: destinos (`claudecode`, `codexcli`) y funciones activas.                                    |
+| `.rulesync/rules/project-guidance.md`       | Regla raíz. Genera `AGENTS.md` y `CLAUDE.md`.                                                                          |
+| `.rulesync/rules/*.md`                      | Reglas por área (`agent-config`, `api`, `code-style`, `forms`, `mcp`, `product`, `structure`, `tech`, `testing`).      |
+| `.rulesync/mcp.jsonc`                       | Lista canónica de servidores MCP.                                                                                      |
+| `.rulesync/hooks.jsonc`                     | Lista canónica de hooks de Claude Code y Codex.                                                                        |
+| `.rulesync/subagents/auditor.md`            | Subagente `auditor`: revisa el trabajo terminado y no edita archivos.                                                  |
+| `tooling/rulesync/runner.mjs`               | Ejecutor fijado de RuleSync, con los comandos `preview`, `generate` y `check`.                                         |
+| `tooling/rulesync/contract.json`            | Contrato de archivos generados y servidores MCP aprobados.                                                             |
+| `tooling/rulesync/runner.test.mjs`          | Pruebas del ejecutor y del contrato.                                                                                   |
+| `tooling/agent-hooks/verify.mjs`            | Hook de parada: ejecuta `pnpm typecheck` y las pruebas de la API antes de que el agente termine.                       |
+| `tooling/agent-hooks/protect-generated.mjs` | Hook que bloquea la edición directa de archivos generados.                                                             |
+| `tooling/agent-hooks/hooks.test.mjs`        | Pruebas de los dos hooks.                                                                                              |
+| `tooling/habena/init.mjs`                   | Script que cambia el nombre y el alcance de paquetes de la plantilla.                                                  |
+| `tooling/habena/init.test.mjs`              | Prueba del script de inicio.                                                                                           |
+| `tooling/habena/placeholders.json`          | Valores de marcador actuales. El script de inicio lo lee y lo actualiza.                                               |
+| `.claude/settings.json`                     | Permisos de Claude Code, escritos a mano. RuleSync genera su clave `hooks`.                                            |
+| `AGENTS.md`, `CLAUDE.md`                    | Instrucciones raíz generadas para Codex y Claude Code.                                                                 |
+| `.claude/rules/*.md`                        | Reglas por área generadas para Claude Code.                                                                            |
+| `.claude/agents/`, `.codex/agents/`         | Subagente generado para Claude Code y Codex.                                                                           |
+| `.mcp.json`, `.codex/config.toml`           | Servidores MCP generados para Claude Code y Codex.                                                                     |
+| `.codex/hooks.json`                         | Hooks generados para Codex.                                                                                            |
+| `.github/workflows/ci.yml`                  | CI: lint, formato, tipos y pruebas del monorepo, y el trabajo `rulesync` (RuleSync, deriva, hooks y script de inicio). |
+| `.gitattributes`, `.gitignore`              | Finales de línea LF y entradas ignoradas.                                                                              |
+| `.prettierignore`                           | Excluye los archivos generados del formateo.                                                                           |
+| `package.json`, `pnpm-lock.yaml`            | Scripts de la raíz y dependencias.                                                                                     |
+| `.nvmrc`                                    | Versión de Node (`22.21.0`).                                                                                           |
 
 ## Cómo funciona
 
@@ -147,13 +185,24 @@ La regla `.rulesync/rules/mcp.md` explica cuándo usar cada servidor.
    pnpm habena:init --name "Mi App" --scope "@miapp"
    ```
 
-   El script reemplaza el nombre `Acme` y el alcance `@acme` en `.rulesync/`,
-   `.claude/settings.json`, `tooling/rulesync/` y `tooling/agent-hooks/`.
-   También reemplaza los
-   identificadores en minúsculas, como `acme-app` o `acme_app`. Si el campo
-   `name` de `package.json` todavía es `habena`, lo cambia (por ejemplo, a
-   `mi-app`). Después ejecuta el generador. Imprime la lista de archivos que
-   cambió. Si lo ejecuta otra vez, no cambia nada.
+   El script reemplaza el nombre `Acme` y el alcance `@acme` en todo el
+   repositorio: los paquetes, las importaciones, la configuración, las reglas y
+   `pnpm-lock.yaml`. También reemplaza los identificadores en minúsculas, como
+   `acme-app`, `acme_app`, el esquema `acme` de la aplicación móvil y
+   `com.acme.app`. Un guion del alcance no pasa a `com.acme.app` ni a
+   `acme_app`: `@mi-app` produce `com.miapp.app` y `mi_app_app`. Si el alcance
+   empieza con un número, esos identificadores reciben el prefijo `app`,
+   porque deben empezar con una letra: `@9vidas` produce el esquema
+   `app9vidas`.
+
+   El script ordena otra vez las dependencias de cada `package.json` y da
+   formato a los archivos que cambió. Si el campo `name` del `package.json`
+   raíz todavía es `habena`, lo cambia (por ejemplo, a `mi-app`). Después
+   ejecuta el generador. Imprime cuántos archivos cambió en cada carpeta. Si
+   lo ejecuta otra vez, no cambia nada.
+
+   El script no lee ni cambia los archivos `.env`. Si usted ya creó uno,
+   escriba en `POSTGRES_URL` el nombre nuevo de la base de datos.
 
    El script guarda los valores nuevos en `tooling/habena/placeholders.json`.
    Desde ese momento, `pnpm habena:test` omite sus pruebas, porque ya no hay
@@ -162,22 +211,55 @@ La regla `.rulesync/rules/mcp.md` explica cuándo usar cada servidor.
    En PowerShell, escriba el alcance entre comillas (`"@miapp"`). Sin comillas,
    PowerShell interpreta `@miapp` como otra cosa.
 
-4. Complete el contexto del producto:
+4. Instale otra vez. Este paso enlaza los paquetes con su nombre nuevo:
+
+   ```sh
+   pnpm install
+   ```
+
+5. Prepare el entorno local. Docker debe estar en ejecución:
+
+   ```sh
+   cp .env.example .env
+   pnpm db:up
+   pnpm db:push
+   ```
+
+   Escriba un valor en `AUTH_SECRET`, en `.env`. El archivo `.env.example`
+   muestra el comando que lo genera. `pnpm db:push` escribe en la base de datos
+   de `POSTGRES_URL`; compruebe ese valor antes de ejecutarlo.
+
+6. Compruebe que todo funciona:
+
+   ```sh
+   pnpm typecheck
+   pnpm lint
+   pnpm test
+   pnpm dev
+   ```
+
+   Las pruebas no necesitan la base de datos ni `.env`. Las pruebas de
+   `packages/ui` usan Chromium; instálelo una vez con
+   `pnpm -F @miapp/ui exec playwright install chromium`.
+
+7. Complete el contexto del producto:
    - `.rulesync/rules/product.md`: reemplace cada sección de ejemplo.
    - `.rulesync/rules/project-guidance.md`: reemplace el párrafo de
      «Project context».
-5. Regenere los archivos y compruebe que no hay deriva:
+8. Regenere los archivos y compruebe que no hay deriva:
 
    ```sh
    pnpm rulesync:generate
    pnpm rulesync:check
    ```
 
-6. Confirme los cambios en Git.
+9. Confirme los cambios en Git.
 
 ## Cómo añadir Habena a un proyecto existente
 
-El proyecto debe usar pnpm y tener un `package.json` en la raíz.
+Esta sección es para un proyecto que solo quiere la configuración de los
+agentes, sin el monorepo. El proyecto debe usar pnpm y tener un `package.json`
+en la raíz.
 
 1. Copie estos archivos y carpetas en la raíz del proyecto:
 
@@ -305,8 +387,21 @@ El proyecto debe usar pnpm y tener un `package.json` en la raíz.
    llamado exactamente `rulesync` en `.github/workflows/ci.yml` y la línea
    `/rulesync.local.jsonc` en `.gitignore`.
 
-8. Ejecute `pnpm habena:init --name "Mi App" --scope "@miapp"`. En un
-   proyecto existente, el script no cambia el nombre de `package.json`.
+8. Ejecute `pnpm habena:init --name "Mi App" --scope "@miapp"`. Escriba en
+   `--scope` el alcance que ya usan los paquetes de su proyecto, porque las
+   reglas nombran los paquetes con ese alcance. El script reconoce la
+   plantilla por el campo `name` del `package.json` raíz (`habena`). En un
+   proyecto existente, el script no cambia ese campo. Solo reemplaza los
+   marcadores en `.rulesync/`, `.claude/settings.json`, `tooling/rulesync/` y
+   `tooling/agent-hooks/`; no toca los otros archivos del proyecto.
+
+   Hay una excepción. Si un paquete de `apps/`, `packages/` o `tooling/` usa
+   el alcance `@acme` y usted pide un alcance diferente, el script cambia el
+   nombre en todo el repositorio, porque las reglas y los paquetes deben usar
+   el mismo alcance. Si su proyecto usa `@acme` y usted quiere conservarlo,
+   escriba `--scope "@acme"`: en ese caso el script solo cambia la
+   configuración de agentes.
+
    Complete `product.md` y el contexto del proyecto, y ejecute
    `pnpm rulesync:generate`. Si el proyecto ya tiene `AGENTS.md`,
    `CLAUDE.md`, `.mcp.json`, `.codex/config.toml` o `.codex/hooks.json`, el
@@ -412,7 +507,12 @@ Después ejecute `pnpm rulesync:generate`, `pnpm rulesync:test` y
 
 ## Requisitos y advertencias
 
-- Node `^22.21.0 || ^24.0.0` y pnpm `10.19.0`.
+- Node `^22.21.0 || ^24.0.0` y pnpm `10.19.0`. Docker, para la base de datos
+  local.
+- **Aplicación móvil:** necesita una compilación de desarrollo
+  (`expo-dev-client`), no Expo Go. `pnpm android` y `pnpm ios` la crean.
+- **Base de datos:** los cambios de esquema se aplican con `pnpm db:push`. No
+  hay carpeta de migraciones.
 - El generador trabaja en una carpeta temporal del sistema. Ejecuta RuleSync en
   un proceso aparte que no tiene acceso a la red.
 - **Hook de parada:** `verify.mjs` solo ejecuta las comprobaciones que el
@@ -429,10 +529,11 @@ Después ejecute `pnpm rulesync:generate`, `pnpm rulesync:test` y
   `http://localhost:8090/mcp`. En una máquina que no lo tiene, Claude Code y
   Codex lo muestran como no disponible. Es normal y no es un error de
   configuración. Si no lo usa, quítelo con los pasos de la sección anterior.
-- **Stack:** las reglas por área suponen un monorepo con Expo, Next.js, tRPC,
-  Drizzle y Better Auth (estructura create-t3-turbo, con `apps/` y
-  `packages/`). Si su proyecto usa otro stack, edite `api.md`, `code-style.md`,
-  `forms.md`, `structure.md`, `tech.md` y `testing.md`, y sus campos `globs`.
+- **Stack:** las reglas por área describen el monorepo de esta plantilla: Expo,
+  Next.js, tRPC, Drizzle y Better Auth (estructura create-t3-turbo, con `apps/`
+  y `packages/`). Si su proyecto usa otro stack, edite `api.md`,
+  `code-style.md`, `forms.md`, `structure.md`, `tech.md` y `testing.md`, y sus
+  campos `globs`.
 - **Marcadores:** `Acme` y `@acme` son los marcadores de la plantilla. Este
   README los menciona para explicarlos; el script de inicio no cambia este
   README.
@@ -442,18 +543,33 @@ Después ejecute `pnpm rulesync:generate`, `pnpm rulesync:test` y
 
 ## Referencia de comandos
 
-| Comando                                             | Qué hace                                                              |
-| --------------------------------------------------- | --------------------------------------------------------------------- |
-| `pnpm install`                                      | Instala las dependencias de desarrollo.                               |
-| `pnpm habena:init --name "Mi App" --scope "@miapp"` | Cambia el nombre y el alcance de la plantilla y ejecuta el generador. |
-| `pnpm habena:test`                                  | Prueba el script de inicio en una copia temporal.                     |
-| `pnpm rulesync:preview`                             | Muestra qué archivos cambiarían, sin escribir nada.                   |
-| `pnpm rulesync:generate`                            | Genera los archivos a partir de las fuentes de `.rulesync/`.          |
-| `pnpm rulesync:check`                               | Falla si los archivos generados no coinciden con las fuentes.         |
-| `pnpm rulesync:test`                                | Ejecuta las pruebas del ejecutor y del contrato.                      |
-| `pnpm hooks:test`                                   | Ejecuta las pruebas de los dos hooks.                                 |
-| `pnpm format`                                       | Comprueba el formato con Prettier.                                    |
-| `pnpm format:fix`                                   | Corrige el formato con Prettier.                                      |
+| Comando                                             | Qué hace                                                                            |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `pnpm install`                                      | Instala las dependencias y los hooks de Git.                                        |
+| `pnpm habena:init --name "Mi App" --scope "@miapp"` | Cambia el nombre y el alcance de la plantilla y ejecuta el generador.               |
+| `pnpm habena:test`                                  | Prueba el script de inicio en una copia temporal.                                   |
+| `pnpm rulesync:preview`                             | Muestra qué archivos cambiarían, sin escribir nada.                                 |
+| `pnpm rulesync:generate`                            | Genera los archivos a partir de las fuentes de `.rulesync/`.                        |
+| `pnpm rulesync:check`                               | Falla si los archivos generados no coinciden con las fuentes.                       |
+| `pnpm rulesync:test`                                | Ejecuta las pruebas del ejecutor y del contrato.                                    |
+| `pnpm hooks:test`                                   | Ejecuta las pruebas de los dos hooks.                                               |
+| `pnpm format`                                       | Comprueba el formato con Prettier.                                                  |
+| `pnpm format:fix`                                   | Corrige el formato con Prettier.                                                    |
+| `pnpm dev`                                          | Inicia todas las aplicaciones. `pnpm dev:next` inicia solo la web.                  |
+| `pnpm dev:mobile`                                   | Inicia Metro para la compilación de desarrollo de la aplicación móvil.              |
+| `pnpm android`, `pnpm ios`                          | Compila e instala la aplicación móvil en un emulador o dispositivo.                 |
+| `pnpm db:up`, `pnpm db:down`                        | Inicia o detiene PostgreSQL local en Docker.                                        |
+| `pnpm db:push`                                      | Aplica el esquema de `packages/db` a la base de datos de `POSTGRES_URL`.            |
+| `pnpm db:studio`                                    | Abre Drizzle Studio.                                                                |
+| `pnpm db:reset`                                     | Borra el volumen local de la base de datos y la inicia vacía.                       |
+| `pnpm auth:generate`                                | Genera `packages/db/src/auth-schema.ts` desde la configuración de Better Auth.      |
+| `pnpm api:docs`                                     | Genera el documento OpenAPI que muestra `/api-docs`.                                |
+| `pnpm typecheck`                                    | Comprueba los tipos de todos los paquetes.                                          |
+| `pnpm lint`                                         | Ejecuta ESLint en todos los paquetes. `pnpm lint:fix` corrige lo posible.           |
+| `pnpm lint:ws`                                      | Comprueba la coherencia de los `package.json` del monorepo.                         |
+| `pnpm test`                                         | Ejecuta todas las pruebas: iconos, API, autenticación, átomos web y átomos móviles. |
+| `pnpm storybook:web`, `pnpm storybook:native`       | Abre Storybook de los átomos web o móviles.                                         |
+| `pnpm icons:generate`, `pnpm icons:check`           | Genera los iconos nativos o comprueba que están al día.                             |
 
 ## Licencia
 

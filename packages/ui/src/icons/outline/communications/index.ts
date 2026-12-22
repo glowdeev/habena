@@ -1,0 +1,1 @@
+export { IconOutlineMessageCircle } from "./IconOutlineMessageCircle";

@@ -56,7 +56,7 @@ Use the pre-bound components from `form.AppField`:
 Use `useAppForm`, not raw `useForm` with hand-wired `<form.Field>`.
 
 Field-kit components are **compound atoms** — `atoms/TextField.tsx`,
-`atoms/SelectField.tsx`. Creating or modifying one requires explicit user
+`atoms/Dropdown.tsx`. Creating or modifying one requires explicit user
 approval, same as any atom. Being needed by a form is not an exemption.
 
 ## Form Composition
@@ -77,8 +77,8 @@ imports. `formHook.ts` only registers components via `fieldComponents` — never
 define a component in it.
 
 Expo keeps wizard form configuration in the owning
-`Context{PageComponentName}.tsx` module. Follow
-`apps/expo/src/context/ContextPageAuth.tsx`: it owns the TanStack contexts,
+`Context{PageComponentName}.tsx` module. For a page named `PageAuth` that is
+`apps/expo/src/context/ContextPageAuth.tsx`. It owns the TanStack contexts,
 component registration, defaults, options, types, and provider. The provider
 creates one form and exposes one feature-scoped tools object to the page and
 steps. Do not split this into `formContext.ts`, `formHook.ts`, or feature
@@ -123,8 +123,10 @@ apps/expo/src/context/ContextPageAuth.tsx
 packages/validators/src/validatorPageAuth.ts
 ```
 
-These files are the Expo reference. A web wizard still creates its single form
-in its page and passes it to steps with `withForm`.
+These are the files of an Expo wizard for a page named `PageAuth`. The template
+ships no wizard; the paths show the layout that a new wizard follows. A web
+wizard still creates its single form in its page and passes it to steps with
+`withForm`.
 
 Use the full owning page component name, including its `Page` prefix, in every
 wizard name. For example, the authentication page is `PageAuth`.
@@ -149,13 +151,14 @@ Wizard chrome follows the same page name, such as `FooterPageAuth` or
 
 ### Self-contained Expo Page
 
-`apps/expo/src/components/pages/PageAuth.tsx` is the reference for the page
-boundary. The page imports its steps, reads `currentStep` from its own context,
-selects the step in the page, and renders it. Keep the complete step-to-component
-mapping there so the page can be understood without chasing route-level
-conditionals or a separate step registry. The route only resolves parameters
-and focus, passes them to the provider, and renders the page. The page does not
-construct a form or duplicate navigation, validation, or submission logic.
+The page file, such as `apps/expo/src/components/pages/PageAuth.tsx`, owns the
+page boundary. The page imports its steps, reads `currentStep` from its own
+context, selects the step in the page, and renders it. Keep the complete
+step-to-component mapping there so the page can be understood without chasing
+route-level conditionals or a separate step registry. The route only resolves
+parameters and focus, passes them to the provider, and renders the page. The
+page does not construct a form or duplicate navigation, validation, or
+submission logic.
 
 ### One Form Instance
 
@@ -167,8 +170,8 @@ like `watch`, `setValue`, or `errors` into a step.
 
 ### Context Layout and Tools (Expo)
 
-Structure each `Context{PageComponentName}.tsx` like `ContextPageAuth.tsx`.
-Keep the same ordered sections marked by its `// Interface ...` comments:
+Structure each `Context{PageComponentName}.tsx`, such as `ContextPageAuth.tsx`,
+in these ordered sections. Mark each one with an `// Interface ...` comment:
 
 1. `Interface validators import`: import the form and step schemas and their
    inferred types from `@acme/validators`.
@@ -209,12 +212,13 @@ interface PageAuthTools {
 }
 ```
 
-`usePageAuthTools()` in the context is the reference implementation. Keep
-`nextStep`, `backStep`, submission, form-specific functions, and form-specific
-effects there. Add a custom action to the tools object when a step needs it;
-otherwise leave it private to the hook. Do not create a feature `utils/` module
-to move these functions out of the context. The general `utils/` reuse rule in
-`structure.md` still applies to unrelated shared utilities.
+The tools hook lives in the context, such as `usePageAuthTools()` in
+`ContextPageAuth.tsx`. Keep `nextStep`, `backStep`, submission, form-specific
+functions, and form-specific effects there. Add a custom action to the tools
+object when a step needs it; otherwise leave it private to the hook. Do not
+create a feature `utils/` module to move these functions out of the context.
+The general `utils/` reuse rule in `structure.md` still applies to unrelated
+shared utilities.
 
 The provider creates one wizard instance through the tools hook, wraps children
 in that form's `<form.AppForm>`, and exposes its result as `{pageName}Tools`.
@@ -241,8 +245,8 @@ const schemaPageCreateUser1 = schemaPageCreateUser.pick({
 const schemaPageCreateUser2 = schemaPageCreateUser.pick({ role: true });
 ```
 
-Keep these schemas in `validatorPageCreateUser.ts`. Follow
-`packages/validators/src/validatorPageAuth.ts`: define one full field schema,
+Keep these schemas in `validatorPageCreateUser.ts`. In a validator module, such
+as `packages/validators/src/validatorPageAuth.ts`, define one full field schema,
 derive numbered step schemas with `.pick()`, and infer exported value types from
 those schemas. A step with distinct validation branches appends a descriptive
 suffix after its number, such as `schemaPageAuth2SignIn` and

@@ -189,7 +189,9 @@ server-side calls; `apps/expo` talks to it over HTTP and imports only its types.
 
 **Components are platform-specific; design tokens are shared.** Web uses
 `@acme/ui`; Expo keeps its native atoms and icons in `src/components/`.
-Reuse the existing atoms and stories. Future components follow `structure.md`.
+Both app entry routes are intentionally blank. Reuse the existing atoms and
+stories; a blank route does not mean that the component library is missing.
+Future components follow `structure.md`.
 
 `tooling/tailwind/figma-variables.json` is the local source for token names,
 aliases, and Light/Dark values. Its generator produces `global.css`
@@ -200,11 +202,12 @@ aliases live in `web.css`. Both apps use the bundled Plus Jakarta Sans fonts,
 through CSS on web and the expo-font plugin on native. See the
 [theme README](../../tooling/tailwind/README.md) for utility naming and modes.
 
-**Authentication** uses Better Auth with email codes sent through Resend.
-The first verified code creates an account and a session. Expo uses encrypted
-SecureStore storage for the session cookie. Configure `AUTH_SECRET`, `AUTH_URL`,
-`RESEND_API_KEY`, and `RESEND_FROM_EMAIL` on the server. Mobile uses the
-`acme` scheme and `EXPO_PUBLIC_API_URL` to reach Next.js. The local Docker
+**Authentication** uses Better Auth with email and password, which is the
+starting point of the template. Add providers and plugins in
+`packages/auth/src/index.ts`, then run `pnpm auth:generate`. Expo uses encrypted
+SecureStore storage for the session cookie. Configure `AUTH_SECRET` and
+`AUTH_URL` on the server. Mobile uses the `acme` scheme and
+`EXPO_PUBLIC_API_URL` to reach Next.js. The local Docker
 project is `acme-app`, the database is `acme_app`, and the port is 5435.
 
 **Mobile needs a development build, not Expo Go** — `expo-dev-client` is a

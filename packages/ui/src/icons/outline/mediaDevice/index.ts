@@ -1,0 +1,1 @@
+export { IconOutlineMediaDeviceMicrophone } from "./IconOutlineMediaDeviceMicrophone";

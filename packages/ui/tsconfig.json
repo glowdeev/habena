@@ -1,0 +1,12 @@
+{
+  "extends": "@acme/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "dom", "dom.iterable"],
+    "jsx": "preserve",
+    "rootDir": "."
+  },
+  // The explicit glob is required: TypeScript's include does not expand
+  // directories whose name starts with a dot.
+  "include": ["src", ".storybook/**/*"],
+  "exclude": ["node_modules"]
+}

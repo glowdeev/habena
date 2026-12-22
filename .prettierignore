@@ -1,6 +1,12 @@
 pnpm-lock.yaml
 node_modules
+dist
+.next
+.expo
+.turbo
 .cache
+storybook-static
+apps/expo/.rnstorybook/storybook.requires.ts
 
 # RuleSync owns these generated outputs. Format the canonical sources under
 # .rulesync/ instead, then regenerate.

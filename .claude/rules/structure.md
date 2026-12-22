@@ -165,7 +165,7 @@ Platform primitives per tree:
 | ---------------- | ------------------- | ----------------------------------- |
 | Atoms built from | Radix + Tailwind    | React Native + NativeWind           |
 | Animation        | CSS / Tailwind      | Reanimated springs, gesture-handler |
-| Toast / alert    | `sonner`            | in-app `ToastProvider` (`context/`) |
+| Toast / alert    | `sonner`            | in-app `ProviderToast` (`context/`) |
 
 An `atoms/Toast.tsx` exists in both trees — `sonner` on web, our own provider on
 native — so everything composed above it reads the same on either platform.

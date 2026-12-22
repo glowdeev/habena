@@ -1,0 +1,13 @@
+diff --git a/dist/channelServer-D-IaG_dn.js b/dist/channelServer-D-IaG_dn.js
+index 79f2d5d92f44866303a5f3a6008c770cc433baa7..44a45a1658c2050e1a21955f5829e3b3646cc46e 100644
+--- a/dist/channelServer-D-IaG_dn.js
++++ b/dist/channelServer-D-IaG_dn.js
+@@ -130,7 +130,7 @@ async function buildIndex({ configPath }) {
+ 	}).reduce((acc, specifierStoryPathList, specifierIndex) => {
+ 		const paths = specifierStoryPathList.map((storyPath) => {
+ 			const code = (0, node_fs.readFileSync)(storyPath, { encoding: "utf-8" }).toString();
+-			const relativePath = ensureRelativePathHasDot(path.default.posix.relative(cwd, storyPath));
++			const relativePath = ensureRelativePathHasDot(path.default.posix.relative(cwd.replace(/\\/g, "/"), storyPath));
+ 			return {
+ 				result: (0, storybook_internal_csf_tools.loadCsf)(code, {
+ 					fileName: storyPath,

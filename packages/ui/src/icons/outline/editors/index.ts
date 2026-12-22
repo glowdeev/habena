@@ -1,0 +1,1 @@
+export { IconOutlinePencil } from "./IconOutlinePencil";

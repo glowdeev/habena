@@ -1,0 +1,10 @@
+export { IconOutlineBook } from "./IconOutlineBook";
+export { IconOutlineBookmark } from "./IconOutlineBookmark";
+export { IconOutlineCancel } from "./IconOutlineCancel";
+export { IconOutlineCheck } from "./IconOutlineCheck";
+export { IconOutlineHeart } from "./IconOutlineHeart";
+export { IconOutlineHome } from "./IconOutlineHome";
+export { IconOutlineInfoCircle } from "./IconOutlineInfoCircle";
+export { IconOutlineMinus } from "./IconOutlineMinus";
+export { IconOutlinePlus } from "./IconOutlinePlus";
+export { IconOutlineSearch } from "./IconOutlineSearch";

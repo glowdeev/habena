@@ -1,0 +1,47 @@
+/* Compatibility names for the existing web components; values live in global.css. */
+:root {
+  --popover: var(--semantic-bg-surface);
+  --popover-foreground: var(--semantic-fg-base);
+  --border: var(--semantic-border-interactive-primary);
+}
+
+@theme inline {
+  --color-background: var(--semantic-bg-canvas);
+  --color-foreground: var(--semantic-fg-base);
+  --color-card: var(--semantic-bg-surface);
+  --color-card-foreground: var(--semantic-fg-base);
+  --color-popover: var(--semantic-bg-surface);
+  --color-popover-foreground: var(--semantic-fg-base);
+  --color-primary: var(--semantic-accent-moderate);
+  --color-primary-foreground: var(--semantic-accent-on-accent);
+  --color-secondary: var(--semantic-bg-interactive-primary);
+  --color-secondary-foreground: var(--semantic-fg-base);
+  --color-muted: var(--semantic-bg-muted);
+  --color-muted-foreground: var(--semantic-fg-muted);
+  --color-accent: var(--semantic-bg-interactive-secondary);
+  --color-accent-foreground: var(--semantic-fg-base);
+  --color-destructive: var(--semantic-bg-danger-primary);
+  --color-destructive-foreground: var(--semantic-fg-static-light);
+  --color-border: var(--semantic-border-interactive-primary);
+  --color-input: var(--semantic-border-interactive-primary);
+  --color-ring: var(--semantic-accent-moderate);
+  --radius-sm: var(--corner-radius-sm);
+  --radius-md: var(--corner-radius-md);
+  --radius-lg: var(--corner-radius-lg);
+  --radius-xl: var(--corner-radius-xl);
+  --radius-full: var(--corner-radius-full);
+  --text-xs: var(--typography-font-size-xs);
+  --text-sm: var(--typography-font-size-sm);
+  --text-base: var(--typography-font-size-md);
+  --text-lg: var(--typography-font-size-lg);
+  --text-xl: var(--typography-font-size-xl);
+  --text-2xl: var(--typography-font-size-2xl);
+  --text-3xl: var(--typography-font-size-3xl);
+  --text-4xl: var(--typography-font-size-4xl);
+}
+
+@layer base {
+  body {
+    font-family: var(--typography-font-family-primary), sans-serif;
+  }
+}

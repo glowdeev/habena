@@ -1,0 +1,1 @@
+export { IconSolidCircle } from "./IconSolidCircle";

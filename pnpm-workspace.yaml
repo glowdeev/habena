@@ -1,0 +1,80 @@
+packages:
+  - apps/*
+  - packages/*
+  - tooling/eslint
+  - tooling/github
+  - tooling/prettier
+  - tooling/tailwind
+  - tooling/typescript
+
+catalog:
+  # auth:generate uses installed Better Auth metadata and local storage mappings.
+  # Keep the external CLI out of dependencies to avoid conflicting Auth versions.
+  "@better-auth/expo": ^1.6.26
+  "@storybook/addon-ondevice-actions": ^10.5.4
+  "@storybook/addon-ondevice-controls": ^10.5.4
+  "@storybook/addon-vitest": ^10.5.7
+  "@storybook/react-native": ^10.5.4
+  "@storybook/react-vite": ^10.5.7
+  "@eslint/js": ^9.38.0
+  "@tailwindcss/postcss": ^4.3.3
+  "@tanstack/react-form": ^1.33.4
+  "@tanstack/react-query": ^5.101.4
+  "@trpc/client": ^11.18.0
+  "@trpc/server": ^11.18.0
+  "@trpc/tanstack-react-query": ^11.18.0
+  "@types/node": ^22.18.12
+  better-auth: ^1.6.26
+  eslint: ^9.38.0
+  prettier: ^3.9.6
+  storybook: ^10.5.7
+  tailwindcss: ^4.3.3
+  typescript: ^5.9.3
+  zod: ^4.4.3
+  vitest: ^4.1.10
+
+catalogs:
+  # Pinned by the Expo SDK — `expo install --check` dictates these.
+  # Bump only with an SDK upgrade.
+  expo57:
+    expo-blur: ~57.0.2
+    expo-font: ~57.0.1
+    # Exact, because that is the version the SDK dependency check names.
+    # Declaring it direct also resolves @storybook/react-native-ui's `>=14`
+    # peer here.
+    react-native-svg: 15.15.4
+  react19:
+    "@types/react": ~19.2.4
+    "@types/react-dom": ~19.2.0
+    react: 19.2.3
+    react-dom: 19.2.3
+
+linkWorkspacePackages: true
+
+onlyBuiltDependencies:
+  - "@tailwindcss/oxide"
+  - esbuild
+
+# better-call takes zod as a peer, and @better-auth/core resolved it to zod 3
+# while our packages use zod 4. That produced two incompatible better-call
+# type instantiations and broke the Expo auth client types.
+packageExtensions:
+  "@better-auth/core":
+    dependencies:
+      zod: ^4.4.3
+
+overrides:
+  "@types/minimatch": 5.1.2
+  lightningcss: 1.30.1
+  # One zod for the whole tree. better-call takes zod as a peer, so multiple
+  # copies produce incompatible better-auth client types (TS2322) and make
+  # tRPC's emitted .d.ts unportable (TS2742).
+  zod: ^4.4.3
+
+publicHoistPattern:
+  - "@ianvs/prettier-plugin-sort-imports"
+  - prettier-plugin-tailwindcss
+
+# Storybook 10.5.4 mixes Windows cwd separators with POSIX story paths.
+patchedDependencies:
+  "@storybook/react-native@10.5.4": patches/@storybook__react-native@10.5.4.patch
